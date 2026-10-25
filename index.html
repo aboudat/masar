@@ -288,9 +288,13 @@
   .qtext { font-size:24px; font-weight:900; line-height:1.45; word-break:break-word; margin:auto 0; }
   .qtimer { font-size:15px; font-weight:900; color:var(--dim); font-variant-numeric:tabular-nums; direction:ltr; min-height:20px; }
   .qtimer.done { color:var(--danger); }
-  .ans { width:100%; background:var(--sunken); border-radius:18px; padding:14px; animation:rise .35s ease both; }
+  /* the reader holds the phone, so the answer sits on the card for them to check against */
+  .ans { width:100%; background:var(--sunken); border:2px dashed var(--line); border-radius:18px; padding:12px 14px; }
   .ans b { display:block; font-size:12.5px; font-weight:800; color:var(--dim); letter-spacing:1px; margin-bottom:4px; }
-  .ans span { font-size:21px; font-weight:900; line-height:1.4; }
+  .ans span { font-size:20px; font-weight:900; line-height:1.4; color:#1f9d55; }
+  .hdr .tools { display:flex; align-items:center; gap:2px; }
+  .snd { background:none; border:none; font-size:21px; line-height:1; padding:6px 8px; cursor:pointer; }
+  .snd:active { transform:scale(.9); }
   .judge { display:flex; gap:10px; }
   .judge button { flex:1 1 0; }
   .ok { background:linear-gradient(135deg, #34c473, #1f9d55); color:#fff; box-shadow:0 6px 18px rgba(31,157,85,.32); }
@@ -450,9 +454,9 @@
     <div class="row">
       <div class="rowtext"><span data-t="sizeLabel"></span><small id="sizeHelp"></small></div>
       <div class="seg" id="sizeSeg">
-        <button data-v="7" data-t="sizeS"></button>
-        <button data-v="9" data-t="sizeM"></button>
-        <button data-v="11" data-t="sizeL"></button>
+        <button data-v="3" data-t="sizeS"></button>
+        <button data-v="4" data-t="sizeM"></button>
+        <button data-v="5" data-t="sizeL"></button>
       </div>
     </div>
 
@@ -468,6 +472,16 @@
     <div class="row">
       <div class="rowtext"><span data-t="specialLabel"></span><small data-t="specialHelp"></small></div>
       <button class="sw" id="swSpecial" role="switch"></button>
+    </div>
+
+    <div class="row">
+      <div class="rowtext"><span data-t="musicLabel"></span><small data-t="musicHelp"></small></div>
+      <button class="sw" id="swMusic" role="switch"></button>
+    </div>
+
+    <div class="row">
+      <div class="rowtext"><span data-t="sfxLabel"></span><small data-t="sfxHelp"></small></div>
+      <button class="sw" id="swSfx" role="switch"></button>
     </div>
 
     <div class="row">
@@ -506,7 +520,10 @@
 <section id="scr-board" class="screen">
   <header class="hdr">
     <span class="step" id="roundLbl"></span>
-    <button class="exit" id="exitBtn" aria-label="exit">×</button>
+    <div class="tools">
+      <button class="snd" id="sndBtn" aria-label="sound">🔊</button>
+      <button class="exit" id="exitBtn" aria-label="exit">×</button>
+    </div>
   </header>
   <div class="turn">
     <div class="tav" id="turnAv"></div>
@@ -544,14 +561,13 @@
           <span class="catchip" id="qChip"></span>
           <div class="qtext" id="qText"></div>
           <div class="qtimer" id="qTimer"></div>
-          <div class="ans gone" id="qAns"><b data-t="answerLbl"></b><span id="qAnsText"></span></div>
+          <div class="ans" id="qAns"><b data-t="answerLbl"></b><span id="qAnsText"></span></div>
         </div>
       </div>
     </div>
   </div>
   <footer class="bot">
-    <button id="showAnsBtn" class="primary veil" data-t="showAnswer"></button>
-    <div class="judge gone" id="judgeRow">
+    <div class="judge veil" id="judgeRow">
       <button id="rightBtn" class="primary ok" data-t="right"></button>
       <button id="wrongBtn" class="danger" data-t="wrong"></button>
     </div>
@@ -634,10 +650,10 @@ if ('serviceWorker' in navigator) {
 
   /* ---------------- the four question colours ---------------- */
   const CATS = [
-    { id:'imam',   color:'#1f9d55', ar:'إمام',  en:'Imam',   subAr:'دين إسلامي',   subEn:'Islamic studies' },
-    { id:'adeeb',  color:'#e5484d', ar:'أديب',  en:'Adeeb',  subAr:'ثقافة وتاريخ', subEn:'Culture & history' },
-    { id:'lammah', color:'#f2b200', ar:'لمّاح', en:'Lammah', subAr:'ألغاز وفطنة',  subEn:'Riddles & wits' },
-    { id:'fahim',  color:'#2f6fe4', ar:'فهيم',  en:'Fahim',  subAr:'علوم',         subEn:'Science' }
+    { id:'fahim',  color:'#2f6fe4', ar:'فهيم',  en:'Fahim',  subAr:'علوم',         subEn:'Science' },
+    { id:'adeeb',  color:'#f2b200', ar:'أديب',  en:'Adeeb',  subAr:'ثقافة وتاريخ', subEn:'Culture & history' },
+    { id:'imam',   color:'#e5484d', ar:'إمام',  en:'Imam',   subAr:'دين إسلامي',   subEn:'Islamic studies' },
+    { id:'lammah', color:'#1f9d55', ar:'لمّاح', en:'Lammah', subAr:'ألغاز وفطنة',  subEn:'Riddles & wits' }
   ];
   const CAT = {};
   CATS.forEach(c => { CAT[c.id] = c; });
@@ -646,10 +662,12 @@ if ('serviceWorker' in navigator) {
 
   // team chips stay clear of the four block colours, so a chip never blends into its block
   const TEAM_COLORS = ['#7c3aed', '#f76b15', '#d6409f', '#475569'];
-  // team 0 climbs from the bottom, 1 descends from the top, 2 and 3 cross sideways
-  const START = ['B', 'T', 'L', 'R'];
-  const GOAL  = { B:'T', T:'B', L:'R', R:'L' };
-  const ARROW = { B:'↑', T:'↓', L:'→', R:'←' };
+  /* the map is a hexagon with six sides: top, upper right, lower right, bottom, lower left,
+     upper left. The first two teams cross on the diagonals so their paths make an X through the
+     middle, the third climbs straight up through the same middle, the fourth comes down into it. */
+  const START = ['LL', 'LR', 'B', 'T'];
+  const GOAL  = { T:'B', B:'T', UR:'LL', LL:'UR', LR:'UL', UL:'LR' };
+  const ARROW = { LL:'↗', LR:'↖', B:'↑', T:'↓' };
 
   /* ---------------- strings ---------------- */
   const STR = {
@@ -664,9 +682,9 @@ if ('serviceWorker' in navigator) {
       gotIt:'فهمت',
       letsGo:'يلا نبدأ',
       steps:[
-        'من فريقين إلى أربعة. كل فريق يبدأ من ضلعه ويبني درباً من الأحجار إلى الضلع المقابل.',
+        'من فريقين إلى أربعة. كل فريق يبدأ من ضلعه ويعبر الخريطة قطرياً إلى الضلع المقابل، فتتقاطع الدروب في الوسط.',
         'في دوركم اختاروا خانة ملاصقة لأحجاركم، أو أي خانة على ضلع البداية. لون الخانة يحدد نوع السؤال.',
-        'الفريق التالي يقرأ السؤال، ثم يُظهر الجواب ويحكم.',
+        'الفريق التالي يمسك الجهاز ويقرأ السؤال، والجواب مكتوب أمامه على البطاقة. ثم يحكم: صح أو خطأ.',
         'كل إجابة صحيحة تضع حجراً وتلعبون مرة أخرى. الإجابة الخاطئة تنقل الدور.',
         'الخانة بلونين تختارون سؤالها، والخانة ×2 تحتاج إجابتين صحيحتين متتاليتين.',
         'إذا اخترتم خانة عليها حجر لفريق آخر، فهو تقاطع: بطاقة تحدٍّ بينكما، والفائز يأخذ الخانة.',
@@ -674,25 +692,29 @@ if ('serviceWorker' in navigator) {
       ],
       legendTwo:'خانة بلونين', legendTwoSub:'اختاروا السؤال',
       legendMulti:'خانة ×2', legendMultiSub:'سؤالان متتاليان',
-      rulesLine:(n, size) => (n === 2 ? 'فريقان' : n + ' فرق') + ' على خريطة ' + size + ' × ' + size,
+      rulesLine:(n, cells) => (n === 2 ? 'فريقان' : n + ' فرق') + ' على خريطة من ' + cells + ' خانة',
       setupTitle:'الفرق',
       setupLead:'من فريقين إلى أربعة. الفريق قد يكون لاعباً واحداً. السهم يبين اتجاه عبور كل فريق.',
       addTeam:'+ إضافة فريق',
       secSettings:'الإعدادات',
       sizeLabel:'حجم الخريطة',
-      sizeHelp:(n) => n + ' × ' + n + ' خانة',
+      sizeHelp:(n) => 'خريطة سداسية من ' + n + ' خانة',
       sizeS:'صغيرة', sizeM:'متوسطة', sizeL:'كبيرة',
       timerLabel:'وقت الإجابة',
       timerHelp:'بالثواني، يبدأ عند قلب البطاقة.',
       timerOff:'بدون',
       specialLabel:'خانات مميزة',
       specialHelp:'خانات بلونين وخانات ×2 بسؤالين.',
+      musicLabel:'الموسيقى',
+      musicHelp:'موسيقى خلفية بإيقاع الطبلة والعود.',
+      sfxLabel:'الأصوات',
+      sfxHelp:'تكتكة الساعة، صوت الصح والخطأ، وأسماء الخانات.',
       themeLabel:'المظهر',
       themeLight:'فاتح', themeDark:'داكن', themeAuto:'تلقائي',
       startGame:'ابدأ اللعبة',
       warnMin:'تحتاجون فريقين على الأقل.',
       defTeam:'فريق',
-      edge:{ B:'يبدأ من الأسفل', T:'يبدأ من الأعلى', L:'يبدأ من اليسار', R:'يبدأ من اليمين' },
+      edge:{ LL:'يبدأ من أسفل اليسار', LR:'يبدأ من أسفل اليمين', B:'يبدأ من الأسفل', T:'يبدأ من الأعلى' },
       turnOf:'الدور على',
       roundNo:(n) => 'الجولة ' + n,
       streak:(n) => 'سلسلة ' + n,
@@ -715,8 +737,8 @@ if ('serviceWorker' in navigator) {
       msgStart:'اختاروا أول خانة على ضلع البداية.',
       qOf:(a, b) => 'سؤال ' + a + ' من ' + b,
       qSingle:'سؤال',
-      readerHint:(name) => 'مرروا الجهاز إلى ' + name + ' ليقرأ السؤال بصوت عالٍ.',
-      readerSelf:'اقرؤوا السؤال بصوت عالٍ.',
+      readerHint:(name) => 'مرروا الجهاز إلى ' + name + ' ليقرأ السؤال. الجواب مكتوب على البطاقة، فلا تُظهروها للفريق المجيب.',
+      readerSelf:'اقرؤوا السؤال بصوت عالٍ. الجواب مكتوب على البطاقة.',
       tapToFlip:'اضغط لقلب البطاقة',
       showAnswer:'أظهر الجواب',
       answerLbl:'الجواب',
@@ -752,9 +774,9 @@ if ('serviceWorker' in navigator) {
       gotIt:'Got it',
       letsGo:'Let’s go',
       steps:[
-        'Two to four teams. Each team starts on its own side and builds a path of chips to the opposite side.',
+        'Two to four teams. Each team starts on its own side and crosses the map diagonally to the opposite side, so paths meet in the middle.',
         'On your turn, pick a block touching your chips, or any block on your starting side. Its colour sets the question.',
-        'The next team reads the question out, then shows the answer and judges.',
+        'The next team holds the phone and reads the question out. The answer is printed on the card for them. Then they call it: right or wrong.',
         'Every right answer lays a chip and you go again. A wrong answer passes the turn.',
         'A two-colour block lets you pick the question. A ×2 block needs two right answers in a row.',
         'Pick a block another team holds and your paths cross: draw a challenge card, and the winner takes the block.',
@@ -762,25 +784,29 @@ if ('serviceWorker' in navigator) {
       ],
       legendTwo:'Two colours', legendTwoSub:'You pick the question',
       legendMulti:'×2 block', legendMultiSub:'Two in a row',
-      rulesLine:(n, size) => n + ' teams on a ' + size + ' × ' + size + ' map',
+      rulesLine:(n, cells) => n + ' teams on a ' + cells + '-block map',
       setupTitle:'Teams',
       setupLead:'Two to four teams. A team can be one player. The arrow shows which way each team crosses.',
       addTeam:'+ Add team',
       secSettings:'Settings',
       sizeLabel:'Map size',
-      sizeHelp:(n) => n + ' × ' + n + ' blocks',
+      sizeHelp:(n) => 'A hexagon of ' + n + ' blocks',
       sizeS:'Small', sizeM:'Medium', sizeL:'Large',
       timerLabel:'Answer time',
       timerHelp:'In seconds, starts when the card flips.',
       timerOff:'Off',
       specialLabel:'Special blocks',
       specialHelp:'Two-colour blocks and ×2 blocks.',
+      musicLabel:'Music',
+      musicHelp:'Background drum and oud groove.',
+      sfxLabel:'Sounds',
+      sfxHelp:'Ticking clock, right and wrong sounds, block names.',
       themeLabel:'Appearance',
       themeLight:'Light', themeDark:'Dark', themeAuto:'Auto',
       startGame:'Start game',
       warnMin:'You need at least two teams.',
       defTeam:'Team',
-      edge:{ B:'Starts at the bottom', T:'Starts at the top', L:'Starts on the left', R:'Starts on the right' },
+      edge:{ LL:'Starts lower left', LR:'Starts lower right', B:'Starts at the bottom', T:'Starts at the top' },
       turnOf:'Up now',
       roundNo:(n) => 'Round ' + n,
       streak:(n) => 'Streak ' + n,
@@ -803,8 +829,8 @@ if ('serviceWorker' in navigator) {
       msgStart:'Pick your first block on your starting side.',
       qOf:(a, b) => 'Question ' + a + ' of ' + b,
       qSingle:'Question',
-      readerHint:(name) => 'Pass the phone to ' + name + ' to read it out loud.',
-      readerSelf:'Read the question out loud.',
+      readerHint:(name) => 'Pass the phone to ' + name + ' to read it out. The answer is on the card, so keep it hidden from the answering team.',
+      readerSelf:'Read the question out loud. The answer is on the card.',
       tapToFlip:'Tap to flip the card',
       showAnswer:'Show the answer',
       answerLbl:'Answer',
@@ -839,9 +865,11 @@ if ('serviceWorker' in navigator) {
     lang:'ar',
     theme:'auto',
     teams:['', ''],
-    size:9,
-    timer:0,
+    size:4,         // hexagon radius: 3, 4 or 5 rings around the centre block
+    timer:30,
     special:true,
+    music:true,
+    sfx:true,
     used:{},        // question ids already asked, per colour, kept across games
     game:null
   };
@@ -858,14 +886,18 @@ if ('serviceWorker' in navigator) {
       if (['light','dark','auto'].indexOf(d.theme) >= 0) state.theme = d.theme;
       if (Array.isArray(d.teams) && d.teams.length >= MIN_TEAMS)
         state.teams = d.teams.slice(0, MAX_TEAMS).map(String);
-      if ([7, 9, 11].indexOf(d.size) >= 0) state.size = d.size;
+      if ([3, 4, 5].indexOf(d.size) >= 0) state.size = d.size;
+      else if ({ 7:3, 9:4, 11:5 }[d.size]) state.size = { 7:3, 9:4, 11:5 }[d.size];   // the old square sizes
       if ([0, 30, 60].indexOf(d.timer) >= 0) state.timer = d.timer;
       if (typeof d.special === 'boolean') state.special = d.special;
+      if (typeof d.music === 'boolean') state.music = d.music;
+      if (typeof d.sfx === 'boolean') state.sfx = d.sfx;
       if (d.used && typeof d.used === 'object') {
         CATS.forEach(c => { if (Array.isArray(d.used[c.id])) state.used[c.id] = d.used[c.id].filter(n => typeof n === 'number'); });
       }
       if (d.game && Array.isArray(d.game.cells) && Array.isArray(d.game.owner) &&
-          d.game.cells.length === d.game.n * d.game.n && d.game.winner < 0) state.game = d.game;
+          [3, 4, 5].indexOf(d.game.N) >= 0 && d.game.cells.length === cellCount(d.game.N) &&
+          d.game.winner < 0) state.game = d.game;
     } catch (e) {}
   }
 
@@ -873,7 +905,8 @@ if ('serviceWorker' in navigator) {
     try {
       localStorage.setItem(KEY, JSON.stringify({
         lang:state.lang, theme:state.theme, teams:state.teams, size:state.size,
-        timer:state.timer, special:state.special, used:state.used, game:state.game
+        timer:state.timer, special:state.special, music:state.music, sfx:state.sfx,
+        used:state.used, game:state.game
       }));
     } catch (e) {}
   }
@@ -937,8 +970,34 @@ if ('serviceWorker' in navigator) {
   const catSub  = id => CAT[id][state.lang === 'ar' ? 'subAr' : 'subEn'];
 
   /* ---------------- hex geometry ----------------
-     pointy-top hexagons in offset rows, odd rows pushed half a block to the right */
+     pointy-top blocks on axial coordinates (q, r), laid out as one big hexagon of radius N:
+     every block with |q|, |r| and |q + r| all at most N */
   const R = 10, HW = R * Math.sqrt(3);
+  const cellCount = N => 3 * N * (N + 1) + 1;
+  const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, -1], [-1, 1]];
+  let GEO = null;
+  function geo(N) {
+    if (GEO && GEO.N === N) return GEO;
+    const list = [], idx = new Map();
+    for (let r = -N; r <= N; r++)
+      for (let q = -N; q <= N; q++)
+        if (Math.abs(q + r) <= N) { idx.set(q + ',' + r, list.length); list.push([q, r]); }
+    const nb = list.map(([q, r]) => DIRS.map(([dq, dr]) => idx.get((q + dq) + ',' + (r + dr))).filter(v => v !== undefined));
+    GEO = { N, list, idx, nb };
+    return GEO;
+  }
+  const at = (q, r) => GEO.idx.get(q + ',' + r);
+  const pos = (q, r) => [HW * (q + r / 2), 1.5 * R * r];
+  function center(i) { const [q, r] = GEO.list[i]; return pos(q, r); }
+  const neighbours = i => GEO.nb[i];
+  function onEdge(i, side) {
+    const N = GEO.N, [q, r] = GEO.list[i], s = -q - r;
+    return side === 'T' ? r === -N : side === 'B' ? r === N : side === 'UR' ? q === N
+         : side === 'LL' ? q === -N : side === 'LR' ? s === -N : s === N;
+  }
+  // the two corner blocks each side runs between, as multiples of N
+  const SIDE_ENDS = { T:[[0,-1],[1,-1]], UR:[[1,-1],[1,0]], LR:[[1,0],[0,1]],
+                      B:[[0,1],[-1,1]], LL:[[-1,1],[-1,0]], UL:[[-1,0],[0,-1]] };
 
   function hexPts(cx, cy, r) {
     const p = [];
@@ -951,26 +1010,6 @@ if ('serviceWorker' in navigator) {
   const ptsStr = p => p.map(v => v[0].toFixed(2) + ',' + v[1].toFixed(2)).join(' ');
   const ptsPath = p => 'M' + p.map(v => v[0].toFixed(2) + ' ' + v[1].toFixed(2)).join('L') + 'Z';
 
-  function rc(i, n) { return [Math.floor(i / n), i % n]; }
-  function center(i, n) {
-    const [r, c] = rc(i, n);
-    return [HW * (c + ((r & 1) ? 0.5 : 0)), 1.5 * R * r];
-  }
-  function neighbours(i, n) {
-    const [r, c] = rc(i, n);
-    const d = (r & 1) ? [[0,-1],[0,1],[-1,0],[-1,1],[1,0],[1,1]]
-                      : [[0,-1],[0,1],[-1,-1],[-1,0],[1,-1],[1,0]];
-    const out = [];
-    d.forEach(([dr, dc]) => {
-      const rr = r + dr, cc = c + dc;
-      if (rr >= 0 && rr < n && cc >= 0 && cc < n) out.push(rr * n + cc);
-    });
-    return out;
-  }
-  function onEdge(i, n, e) {
-    const [r, c] = rc(i, n);
-    return e === 'B' ? r === n - 1 : e === 'T' ? r === 0 : e === 'L' ? c === 0 : c === n - 1;
-  }
 
   /* ---------------- the logo: four blocks and a chip ---------------- */
   const LOGO = [[28.3, 69.5, '#1f9d55'], [39.2, 50.75, '#f2b200'], [60.8, 50.75, '#e5484d'], [71.7, 32, '#2f6fe4']];
@@ -1005,6 +1044,244 @@ if ('serviceWorker' in navigator) {
     if (label) s += '<text x="15" y="16" text-anchor="middle" dominant-baseline="central" font-size="10" font-weight="900" fill="#fff">' + label + '</text>';
     return s + '</svg>';
   }
+
+  /* ---------------- sound ----------------
+     Everything except the spoken block names is synthesised live with Web Audio, so the game
+     ships no music files: an oud-like plucked string (Karplus-Strong) playing a Hijaz line over
+     a darbuka maqsum rhythm and a low drone, plus short synth effects. */
+  const Sound = (() => {
+    let ctx = null, master = null, musicBus = null, sfxBus = null, noiseBuf = null;
+    let base = 0.3;                      // music level right now; the question card lowers it
+    const plucks = {};
+    const AC = window.AudioContext || window.webkitAudioContext;
+
+    function init() {
+      if (ctx) return true;
+      if (!AC) return false;
+      try { ctx = new AC(); } catch (e) { return false; }
+      master = ctx.createGain(); master.gain.value = 0.9;
+      const comp = ctx.createDynamicsCompressor();
+      master.connect(comp); comp.connect(ctx.destination);
+      musicBus = ctx.createGain(); musicBus.gain.value = 0;
+      sfxBus = ctx.createGain(); sfxBus.gain.value = 1;
+      musicBus.connect(master); sfxBus.connect(master);
+      noiseBuf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.5), ctx.sampleRate);
+      const d = noiseBuf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      return true;
+    }
+    function unlock() {
+      if (!init()) return;
+      if (ctx.state === 'suspended' && document.visibilityState === 'visible') ctx.resume();
+      if (state.music && !playing) startMusic();
+    }
+    const sfxOn = () => state.sfx && ctx && ctx.state === 'running';
+
+    // a plucked string, rendered once per pitch
+    function pluckBuf(f) {
+      const key = Math.round(f);
+      if (plucks[key]) return plucks[key];
+      const sr = ctx.sampleRate, len = Math.floor(sr * 1.6);
+      const buf = ctx.createBuffer(1, len, sr), d = buf.getChannelData(0);
+      const n = Math.max(2, Math.round(sr / f)), ring = new Float32Array(n);
+      let lp = 0;
+      for (let i = 0; i < n; i++) { lp = lp * 0.5 + (Math.random() * 2 - 1) * 0.5; ring[i] = lp; }
+      let p = 0;
+      for (let i = 0; i < len; i++) {
+        const a = ring[p], b = ring[(p + 1) % n];
+        d[i] = a;
+        ring[p] = 0.4985 * (a + b);      // averaging neighbours is what makes it ring and fade like a string
+        p = (p + 1) % n;
+      }
+      return (plucks[key] = buf);
+    }
+    function pluck(f, t, vol, bus) {
+      const src = ctx.createBufferSource(); src.buffer = pluckBuf(f);
+      const g = ctx.createGain(); g.gain.value = vol;
+      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3200;
+      src.connect(lp); lp.connect(g); g.connect(bus || sfxBus);
+      src.start(t);
+    }
+    function tone(type, f0, f1, t, dur, vol, bus, filt) {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = type;
+      o.frequency.setValueAtTime(f0, t);
+      if (f1 && f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol, t + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      let node = o;
+      if (filt) { const fl = ctx.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = filt; o.connect(fl); node = fl; }
+      node.connect(g); g.connect(bus || sfxBus);
+      o.start(t); o.stop(t + dur + 0.05);
+    }
+    function noise(t, dur, vol, type, freq, q, bus) {
+      const src = ctx.createBufferSource(); src.buffer = noiseBuf;
+      const fl = ctx.createBiquadFilter(); fl.type = type; fl.frequency.value = freq; fl.Q.value = q || 1;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(vol, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      src.connect(fl); fl.connect(g); g.connect(bus || sfxBus);
+      src.start(t, Math.random() * 0.3); src.stop(t + dur + 0.02);
+    }
+    // darbuka strokes
+    const doum   = (t, v, bus) => { tone('sine', 140, 52, t, 0.34, v, bus); noise(t, 0.04, v * 0.3, 'lowpass', 900, 1, bus); };
+    const tek    = (t, v, bus) => { noise(t, 0.07, v, 'bandpass', 3800, 1.4, bus); tone('triangle', 820, 600, t, 0.03, v * 0.25, bus); };
+    const shaker = (t, v, bus) => noise(t, 0.05, v, 'highpass', 7500, 0.7, bus);
+
+    /* the groove: maqam Hijaz on D, two phrases and a breather, 98 bpm */
+    const F = { A3:220, D4:293.66, Eb4:311.13, Fs4:369.99, G4:392, A4:440, Bb4:466.16, C5:523.25, D5:587.33 };
+    const _ = null;
+    const PHRASE_A = ['D4',_,'Eb4','Fs4','G4',_,'Fs4','Eb4',  'D4',_,_,_,'A3',_,'D4',_,
+                      'Fs4','G4','A4',_,'Bb4','A4','G4','Fs4', 'G4',_,'Fs4','Eb4','D4',_,_,_];
+    const PHRASE_B = ['A4',_,'Bb4','A4','G4',_,'A4',_,  'Bb4','C5','D5',_,'C5','Bb4','A4',_,
+                      'G4','A4','Bb4','A4','G4','Fs4','Eb4',_, 'D4',_,_,_,_,_,_,_];
+    const PHRASE_REST = ['D4',_,_,_,_,_,_,_, _,_,_,_,_,_,_,_, 'A3',_,_,_,_,_,_,_, _,_,_,_,_,_,_,_];
+    const SONG = [PHRASE_A, PHRASE_B, PHRASE_A, PHRASE_REST];
+    const STEP = 60 / 98 / 2;
+    let playing = false, timer = null, nextT = 0, stepN = 0, drone = null;
+
+    function playStep(n, t) {
+      const beat = n % 8, phrase = SONG[Math.floor(n / 32) % SONG.length], note = phrase[n % 32];
+      // maqsum: doum tek . tek doum . tek .
+      if (beat === 0) doum(t, 0.85, musicBus);
+      if (beat === 4) doum(t, 0.7, musicBus);
+      if (beat === 1 || beat === 3 || beat === 6) tek(t, 0.32, musicBus);
+      if (phrase !== PHRASE_REST && (beat === 2 || beat === 5 || beat === 7)) tek(t, 0.09, musicBus);
+      if (n % 2 === 1) shaker(t, 0.05, musicBus);
+      if (note) pluck(F[note], t, 0.55, musicBus);
+    }
+    function schedule() {
+      while (nextT < ctx.currentTime + 0.18) { playStep(stepN, nextT); nextT += STEP; stepN++; }
+    }
+    function startMusic() {
+      if (!init() || playing) return;
+      playing = true;
+      musicBus.gain.cancelScheduledValues(ctx.currentTime);
+      musicBus.gain.setTargetAtTime(base, ctx.currentTime, 0.6);
+      nextT = ctx.currentTime + 0.1; stepN = 0;
+      // a low drone on the tonic and fifth holds the whole thing together
+      drone = [73.42, 110].map((f, k) => {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'sine'; o.frequency.value = f; g.gain.value = k ? 0.05 : 0.08;
+        o.connect(g); g.connect(musicBus); o.start();
+        return o;
+      });
+      timer = setInterval(schedule, 30);
+      schedule();
+    }
+    function stopMusic() {
+      if (!playing) return;
+      playing = false;
+      clearInterval(timer); timer = null;
+      musicBus.gain.cancelScheduledValues(ctx.currentTime);
+      musicBus.gain.setTargetAtTime(0, ctx.currentTime, 0.25);
+      const d = drone; drone = null;
+      setTimeout(() => { if (d) d.forEach(o => { try { o.stop(); } catch (e) {} }); }, 1200);
+    }
+    function setMusic(on) { if (!ctx) return; on ? startMusic() : stopMusic(); }
+    // the groove steps back while a clip or a result sound plays
+    function duck(sec) {
+      if (!ctx || !playing) return;
+      const now = ctx.currentTime;
+      musicBus.gain.cancelScheduledValues(now);
+      musicBus.gain.setTargetAtTime(base * 0.3, now, 0.05);
+      musicBus.gain.setTargetAtTime(base, now + sec, 0.4);
+    }
+    // on the question card the music sits low so the reader and the clock carry
+    function quiet(on) {
+      base = on ? 0.12 : 0.3;
+      if (!ctx || !playing) return;
+      musicBus.gain.cancelScheduledValues(ctx.currentTime);
+      musicBus.gain.setTargetAtTime(base, ctx.currentTime, 0.3);
+    }
+
+    /* spoken names, recorded clips in audio/ */
+    const clips = {};
+    function voice(name, delay) {
+      if (!state.sfx) return;
+      try {
+        let a = clips[name];
+        if (!a) { a = clips[name] = new Audio('audio/' + name + '.wav'); a.preload = 'auto'; }
+        const go = () => { a.currentTime = 0; const p = a.play(); if (p && p.catch) p.catch(() => {}); duck(1.3); };
+        delay ? setTimeout(go, delay) : go();
+      } catch (e) {}
+    }
+    const NOTE_OF = { fahim:F.D5, adeeb:F.A4, imam:F.Fs4, lammah:F.G4 };
+
+    return {
+      unlock, setMusic, quiet,
+      announce(cats) {
+        if (!sfxOn()) return;
+        pluck(NOTE_OF[cats[0]] || F.D4, ctx.currentTime, 0.6);
+        voice(cats[0], 60);
+        if (cats[1]) voice(cats[1], 1000);
+      },
+      alarm() {
+        if (!sfxOn()) return;
+        const t = ctx.currentTime;
+        tone('square', 660, 660, t, 0.12, 0.12, sfxBus, 2000);
+        tone('square', 880, 880, t + 0.14, 0.16, 0.12, sfxBus, 2000);
+      },
+      flip() { if (sfxOn()) noise(ctx.currentTime, 0.22, 0.18, 'bandpass', 1800, 0.8); },
+      // tick and tock alternate; the last five seconds come in louder and higher
+      tick(left) {
+        if (!sfxOn()) return;
+        const t = ctx.currentTime, hot = left <= 5;
+        const f = (left % 2 === 0 ? 1650 : 1180) * (hot ? 1.3 : 1);
+        tone('triangle', f, f * 0.92, t, hot ? 0.09 : 0.05, hot ? 0.75 : 0.16);
+        noise(t, 0.02, hot ? 0.35 : 0.08, 'highpass', 3000, 0.7);
+        if (hot) tone('sine', f / 2, f / 2, t, 0.08, 0.28);
+      },
+      timeUp() {
+        if (!sfxOn()) return;
+        const t = ctx.currentTime;
+        tone('sawtooth', 220, 180, t, 0.55, 0.32, sfxBus, 1400);
+        tone('sawtooth', 165, 140, t + 0.05, 0.6, 0.25, sfxBus, 1000);
+      },
+      right() {
+        if (!sfxOn()) return;
+        const t = ctx.currentTime;
+        [F.D5, 739.99, 880, 1174.66].forEach((f, k) => {
+          tone('triangle', f, f, t + k * 0.075, 0.32, 0.32);
+          tone('sine', f * 2, f * 2, t + k * 0.075, 0.18, 0.06);
+        });
+        duck(0.8);
+      },
+      wrong() {
+        if (!sfxOn()) return;
+        const t = ctx.currentTime;
+        tone('sawtooth', 233, 180, t, 0.26, 0.3, sfxBus, 900);
+        tone('sawtooth', 175, 110, t + 0.28, 0.45, 0.3, sfxBus, 700);
+        duck(1);
+      },
+      chip() {
+        if (!sfxOn()) return;
+        const t = ctx.currentTime;
+        doum(t, 0.7); tek(t + 0.005, 0.25);
+        pluck(F.D5, t + 0.01, 0.45);
+      },
+      duel() {
+        if (!sfxOn()) return;
+        const t = ctx.currentTime;
+        for (let k = 0; k < 12; k++) tek(t + k * 0.055 * (1 - k * 0.04), 0.18 + k * 0.03);
+        doum(t + 0.6, 1);
+        tone('sawtooth', 147, 147, t + 0.6, 0.5, 0.15, sfxBus, 1200);
+        voice('duel', 700);
+      },
+      win() {
+        if (!sfxOn()) return;
+        const t = ctx.currentTime;
+        ['D4','Eb4','Fs4','G4','A4','Bb4','C5','D5'].forEach((k, i) => pluck(F[k], t + i * 0.09, 0.6));
+        [0, 0.36, 0.72, 0.9].forEach(d => doum(t + d, 0.9));
+        [F.D5, 739.99, 880].forEach(f => tone('triangle', f, f, t + 0.8, 1.2, 0.18));
+        voice('win', 1300);
+      },
+      // a phone that is locked or switched away goes silent, and picks up again on return
+      suspend(off) { if (!ctx) return; off ? ctx.suspend() : ctx.resume(); }
+    };
+  })();
+  document.addEventListener('visibilitychange', () => Sound.suspend(document.visibilityState !== 'visible'));
 
   /* ---------------- theme ---------------- */
   const darkQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
@@ -1148,10 +1425,13 @@ if ('serviceWorker' in navigator) {
 
   function renderSegs() {
     $('sizeSeg').querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.v === state.size));
-    $('sizeHelp').textContent = t('sizeHelp')(state.size);
+    $('sizeHelp').textContent = t('sizeHelp')(cellCount(state.size));
     $('timerSeg').querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.v === state.timer));
     $('timerSeg').querySelector('[data-v="0"]').textContent = t('timerOff');
     $('swSpecial').classList.toggle('on', state.special);
+    $('swMusic').classList.toggle('on', state.music);
+    $('swSfx').classList.toggle('on', state.sfx);
+    $('sndBtn').textContent = (state.music || state.sfx) ? '🔊' : '🔇';
     applyTheme();
   }
 
@@ -1163,7 +1443,8 @@ if ('serviceWorker' in navigator) {
 
   /* ---------------- building a map ---------------- */
   function newGame() {
-    const n = state.size;
+    const N = state.size, count = cellCount(N);
+    geo(N);
     const cells = [];
     let bag = [];
     const draw = (not) => {
@@ -1173,7 +1454,7 @@ if ('serviceWorker' in navigator) {
       return bag.splice(k, 1)[0];
     };
     let prev = null;
-    for (let i = 0; i < n * n; i++) {
+    for (let i = 0; i < count; i++) {
       const a = draw(prev);
       prev = a;
       const cell = { c:[a], m:1 };
@@ -1190,8 +1471,8 @@ if ('serviceWorker' in navigator) {
       cells.push(cell);
     }
     state.game = {
-      n, cells,
-      owner:new Array(n * n).fill(-1),
+      N, cells,
+      owner:new Array(count).fill(-1),
       names:state.teams.map((s, i) => (s || '').trim() || (STR[state.lang].defTeam + ' ' + (i + 1))),
       teams:state.teams.length,
       turn:0, round:1, streak:0, sel:-1, last:-1,
@@ -1205,11 +1486,12 @@ if ('serviceWorker' in navigator) {
   /* ---------------- rules of movement ---------------- */
   // a team may claim anything touching one of its chips, or any block on its starting side
   function targets(team) {
-    const g = state.game, n = g.n, out = new Set();
-    for (let i = 0; i < n * n; i++) {
+    const g = state.game, out = new Set();
+    geo(g.N);
+    for (let i = 0; i < g.cells.length; i++) {
       if (g.owner[i] === team) {
-        neighbours(i, n).forEach(j => { if (g.owner[j] !== team) out.add(j); });
-      } else if (onEdge(i, n, START[team])) {
+        neighbours(i).forEach(j => { if (g.owner[j] !== team) out.add(j); });
+      } else if (onEdge(i, START[team])) {
         out.add(i);
       }
     }
@@ -1218,14 +1500,15 @@ if ('serviceWorker' in navigator) {
 
   // a win is a chain of the team's chips joining its starting side to the far side
   function hasCrossed(team) {
-    const g = state.game, n = g.n, seen = new Set(), stack = [];
-    for (let i = 0; i < n * n; i++) {
-      if (g.owner[i] === team && onEdge(i, n, START[team])) { seen.add(i); stack.push(i); }
+    const g = state.game, seen = new Set(), stack = [];
+    geo(g.N);
+    for (let i = 0; i < g.cells.length; i++) {
+      if (g.owner[i] === team && onEdge(i, START[team])) { seen.add(i); stack.push(i); }
     }
     while (stack.length) {
       const i = stack.pop();
-      if (onEdge(i, n, GOAL[START[team]])) return true;
-      neighbours(i, n).forEach(j => {
+      if (onEdge(i, GOAL[START[team]])) return true;
+      neighbours(i).forEach(j => {
         if (!seen.has(j) && g.owner[j] === team) { seen.add(j); stack.push(j); }
       });
     }
@@ -1236,31 +1519,32 @@ if ('serviceWorker' in navigator) {
 
   /* ---------------- drawing the board ---------------- */
   function renderBoard() {
-    const g = state.game, n = g.n, svg = $('board');
+    const g = state.game, N = g.N, svg = $('board');
+    geo(N);
     const can = targets(g.turn);
-    const pad = 7;
-    const minX = -HW / 2 - pad, minY = -R - pad;
-    const w = HW * (n + 0.5) + pad * 2, h = 1.5 * R * (n - 1) + 2 * R + pad * 2;
+    const off = R * 1.32, pad = off + 4;
+    const minX = -HW * N - HW / 2 - pad, minY = -1.5 * R * N - R - pad;
+    const w = 2 * (HW * N + HW / 2 + pad), h = 2 * (1.5 * R * N + R + pad);
     svg.setAttribute('viewBox', minX.toFixed(2) + ' ' + minY.toFixed(2) + ' ' + w.toFixed(2) + ' ' + h.toFixed(2));
 
+    // a bar along a side of the hexagon, pushed out past the blocks
+    const sideLine = (side, attrs) => {
+      const [a, b] = SIDE_ENDS[side].map(([q, r]) => pos(q * N, r * N));
+      const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, len = Math.hypot(mx, my) || 1;
+      const ox = mx / len * off, oy = my / len * off;
+      return '<line x1="' + (a[0] + ox).toFixed(2) + '" y1="' + (a[1] + oy).toFixed(2) + '" x2="' + (b[0] + ox).toFixed(2) +
+             '" y2="' + (b[1] + oy).toFixed(2) + '" stroke-linecap="round" ' + attrs + '/>';
+    };
     let s = '';
-    // a bar beside each team's starting side, in its colour
+    // the team on turn sees its finish line dashed on the far side
+    s += sideLine(GOAL[START[g.turn]], 'stroke="' + colorOf(g.turn) + '" stroke-width="2.4" stroke-dasharray="3 3.4" opacity=".9"');
     for (let tm = 0; tm < g.teams; tm++) {
-      const e = START[tm];
-      const x0 = -HW / 2 + 2, x1 = HW * (n - 0.5) + HW / 2 - 2;
-      const y0 = -R + 2, y1 = 1.5 * R * (n - 1) + R - 2;
-      let d;
-      if (e === 'B') d = [x0, y1 + 4.6, x1, y1 + 4.6];
-      else if (e === 'T') d = [x0, y0 - 4.6, x1, y0 - 4.6];
-      else if (e === 'L') d = [-HW / 2 - 4, y0, -HW / 2 - 4, y1];
-      else d = [HW * n + 4, y0, HW * n + 4, y1];
-      s += '<line x1="' + d[0].toFixed(2) + '" y1="' + d[1].toFixed(2) + '" x2="' + d[2].toFixed(2) + '" y2="' + d[3].toFixed(2) +
-           '" stroke="' + colorOf(tm) + '" stroke-width="' + (tm === g.turn ? 3.6 : 2.2) + '" stroke-linecap="round"' +
-           (tm === g.turn ? '' : ' opacity=".55"') + '/>';
+      s += sideLine(START[tm], 'stroke="' + colorOf(tm) + '" stroke-width="' + (tm === g.turn ? 3.8 : 2.4) + '"' +
+                               (tm === g.turn ? '' : ' opacity=".55"'));
     }
 
-    for (let i = 0; i < n * n; i++) {
-      const [x, y] = center(i, n);
+    for (let i = 0; i < g.cells.length; i++) {
+      const [x, y] = center(i);
       const cell = g.cells[i];
       const own = g.owner[i];
       const cls = ['cell'];
@@ -1362,6 +1646,7 @@ if ('serviceWorker' in navigator) {
   }
 
   function showBoard(dir) {
+    Sound.quiet(false);
     renderTurn();
     renderBoard();
     renderPanel();
@@ -1374,6 +1659,11 @@ if ('serviceWorker' in navigator) {
     if (!targets(g.turn).has(i)) return;
     g.sel = g.sel === i ? -1 : i;
     buzz(12);
+    if (g.sel >= 0) {
+      const own = g.owner[i];
+      if (own >= 0 && own !== g.turn) Sound.alarm();
+      else Sound.announce(g.cells[i].c);     // the block says its own name
+    }
     save();
     renderBoard();
     renderPanel();
@@ -1417,10 +1707,12 @@ if ('serviceWorker' in navigator) {
 
   let qTick = null;
   function stopQTimer() { if (qTick) { clearInterval(qTick); qTick = null; } }
+  const clock = s => Math.floor(s / 60) + ':' + (s % 60 < 10 ? '0' : '') + (s % 60);
 
   function showQuestion(dir) {
     const g = state.game, p = g.pending, c = CAT[p.cat];
     stopQTimer();
+    Sound.quiet(true);
     $('qStep').textContent = p.need > 1 ? t('qOf')(p.done + 1, p.need) : t('qSingle');
     $('qTeam').textContent = nameOf(g.turn);
     $('qTeam').style.color = colorOf(g.turn);
@@ -1442,13 +1734,10 @@ if ('serviceWorker' in navigator) {
     $('qChip').style.background = c.color;
     $('qText').textContent = state.lang === 'ar' ? item[0] : item[2];
     $('qAnsText').textContent = state.lang === 'ar' ? item[1] : item[3];
-    $('qAns').classList.add('gone');
-    $('qTimer').textContent = '';
+    $('qTimer').textContent = state.timer > 0 ? clock(state.timer) : '';
     $('qTimer').classList.remove('done');
 
-    $('showAnsBtn').classList.add('veil');
-    $('showAnsBtn').classList.remove('gone');
-    $('judgeRow').classList.add('gone');
+    $('judgeRow').classList.add('veil');
     if (onScreen('scr-q')) {
       // the second card of a ×2 block slides in fresh rather than re-using the screen
       const s = $('scr-q');
@@ -1465,10 +1754,12 @@ if ('serviceWorker' in navigator) {
     if (flip.classList.contains('flipped')) return;
     flip.classList.add('flipped');
     buzz(30);
-    setTimeout(() => $('showAnsBtn').classList.remove('veil'), 340);
+    Sound.flip();
+    setTimeout(() => $('judgeRow').classList.remove('veil'), 340);
     if (state.timer > 0) {
       const end = Date.now() + state.timer * 1000;
       const el = $('qTimer');
+      let lastLeft = -1;
       const draw = () => {
         const left = Math.ceil((end - Date.now()) / 1000);
         if (left <= 0) {
@@ -1476,26 +1767,24 @@ if ('serviceWorker' in navigator) {
           el.textContent = t('timeUp');
           el.classList.add('done');
           buzz([200, 100, 200]);
+          Sound.timeUp();
         } else {
-          el.textContent = '0:' + (left < 10 ? '0' : '') + left;
+          el.textContent = clock(left);
+          el.classList.toggle('done', left <= 5);
+          if (left !== lastLeft) { lastLeft = left; Sound.tick(left); }
         }
       };
       draw();
-      qTick = setInterval(draw, 250);
+      qTick = setInterval(draw, 100);
     }
-  }
-
-  function revealAnswer() {
-    if ($('showAnsBtn').classList.contains('veil')) return;
-    stopQTimer();
-    $('qAns').classList.remove('gone');
-    $('showAnsBtn').classList.add('gone');
-    $('judgeRow').classList.remove('gone');
   }
 
   function judge(ok) {
     const g = state.game, p = g.pending;
     if (!p) return;
+    if ($('judgeRow').classList.contains('veil')) return;
+    stopQTimer();
+    ok ? Sound.right() : Sound.wrong();
     if (ok) {
       p.done++;
       buzz(35);
@@ -1531,6 +1820,7 @@ if ('serviceWorker' in navigator) {
     g.msg = { k:msgKey, a:[] };
     save();
     showBoard(-1);
+    setTimeout(() => Sound.chip(), 380);   // lands with the drop-in
   }
 
   /* ---------------- crossings ---------------- */
@@ -1555,6 +1845,7 @@ if ('serviceWorker' in navigator) {
       btn.onclick = () => duelResult(who);
     });
     buzz([30, 40, 30]);
+    Sound.duel();
     show('scr-duel', 1);
   }
 
@@ -1610,6 +1901,7 @@ if ('serviceWorker' in navigator) {
       st.appendChild(row);
     });
     buzz([30, 40, 30, 40, 60, 50, 260]);
+    Sound.win();
     show('scr-win', 1);
     confetti();
     // the finished game is no longer resumable
@@ -1735,7 +2027,21 @@ if ('serviceWorker' in navigator) {
   }));
 
   $('flip').addEventListener('click', flipCard);
-  $('showAnsBtn').addEventListener('click', revealAnswer);
+  $('swMusic').addEventListener('click', () => {
+    state.music = !state.music;
+    save(); renderSegs(); Sound.unlock(); Sound.setMusic(state.music);
+  });
+  $('swSfx').addEventListener('click', () => {
+    state.sfx = !state.sfx;
+    save(); renderSegs(); Sound.unlock();
+  });
+  $('sndBtn').addEventListener('click', () => {
+    const on = !(state.music || state.sfx);
+    state.music = on; state.sfx = on;
+    save(); renderSegs(); Sound.unlock(); Sound.setMusic(on);
+  });
+  // browsers only allow audio after a tap, so the first touch anywhere wakes the sound engine
+  document.addEventListener('pointerdown', () => Sound.unlock(), true);
   $('rightBtn').addEventListener('click', () => judge(true));
   $('wrongBtn').addEventListener('click', () => judge(false));
 
@@ -1779,14 +2085,14 @@ if ('serviceWorker' in navigator) {
     else if (hash === 'board' || hash === 'q' || hash === 'duel' || hash === 'win') {
       state.teams = state.teams.length >= 2 ? state.teams : ['', ''];
       newGame();
-      const g = state.game;
-      const n = g.n;
-      // lay a few chips so the map looks mid-game
-      [n * (n - 1) + 3, n * (n - 2) + 3, n * (n - 3) + 4].forEach(i => { g.owner[i] = 0; });
-      [4, n + 4, 2 * n + 4].forEach(i => { g.owner[i] = 1; });
-      if (hash === 'board') { g.sel = n * (n - 4) + 4; showBoardQuiet(); $('scr-board').classList.add('on'); }
-      else if (hash === 'q') { g.sel = n * (n - 4) + 4; startQuestions(g.cells[g.sel].c[0]); $('scr-q').classList.add('on'); flipCard(); revealAnswer(); }
-      else if (hash === 'duel') { g.sel = 2 * n + 4; startDuel(); $('scr-duel').classList.add('on'); }
+      const g = state.game, N = g.N;
+      // lay a few chips so the map looks mid-game: team 1 in from lower left, team 2 from lower right
+      [[-N, 2], [-N + 1, 1], [-N + 2, 0]].forEach(([q, r]) => { g.owner[at(q, r)] = 0; });
+      [[N - 2, 2], [N - 3, 2], [N - 4, 2]].forEach(([q, r]) => { g.owner[at(q, r)] = 1; });
+      const front = at(-N + 3, 0);
+      if (hash === 'board') { g.sel = front; showBoardQuiet(); $('scr-board').classList.add('on'); }
+      else if (hash === 'q') { g.sel = front; startQuestions(g.cells[g.sel].c[0]); $('scr-q').classList.add('on'); flipCard(); }
+      else if (hash === 'duel') { g.owner[front] = 1; g.sel = front; startDuel(); $('scr-duel').classList.add('on'); }
       else if (hash === 'win') { g.winner = 0; showWin(); $('scr-win').classList.add('on'); }
     } else $('scr-home').classList.add('on');
   }

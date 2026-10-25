@@ -1,7 +1,7 @@
 # درب (Darb)
 
-A pass-the-phone trivia board game. Two to four teams race to build a path of chips across a hex
-map, one right answer at a time. Arabic and English, works offline.
+A pass-the-phone trivia board game. Two to four teams race to build a path of chips diagonally
+across a hexagon-shaped map, one right answer at a time. Arabic and English, works offline.
 
 Built the same way as [Al Mohtal](https://github.com/aboudat/almohtal) and
 [Mob Rush](https://github.com/aboudat/mob-rush): a single vanilla `index.html` with no build step,
@@ -11,16 +11,19 @@ a separate `questions.js` bank, shipped as a PWA and wrapped as a TWA for Google
 
 0. **Start screen.** Logo, title, Play, and a "how to play" sheet. If a game is in progress, a
    Continue button sits above Play.
-1. **Setup.** Two to four teams, each with its own colour and crossing direction. Pick the map size,
-   the answer timer, and whether special blocks are in play. Everything is saved on the device.
+1. **Setup.** Two to four teams, each with its own colour and crossing direction. Pick the map size
+   (37, 61 or 91 blocks), the answer timer, special blocks, music and sounds. Everything is saved
+   on the device.
 2. **Rules.** Every game opens on the colour legend and the seven steps.
-3. **The map.** A square field of hexagons, each coloured by the kind of question it asks. Team 1
-   starts at the bottom, team 2 at the top, team 3 on the left, team 4 on the right, and each has
-   to reach the opposite side. A bar in the team's colour marks its starting side.
+3. **The map.** One big hexagon of blocks, each coloured by the kind of question it asks. Team 1
+   starts on the lower-left side and crosses to the upper right, team 2 starts lower right and
+   crosses to the upper left, so their paths make an X through the middle. Team 3 climbs from the
+   bottom to the top through the same middle, and team 4 comes down from the top. A solid bar in
+   the team's colour marks its starting side, and the team on turn sees its finish line dashed.
 4. **A turn.** The team taps a glowing block: anything touching one of its chips, or any block on its
    starting side. The block's colour picks the question card.
-5. **The card.** The next team takes the phone, flips the card, reads the question out, shows the
-   answer and taps Right or Wrong. Right lays a chip and the same team goes again, so a hot streak
+5. **The card.** The next team takes the phone, flips the card and reads the question out. The
+   answer is printed on the card for the reader, who then taps Right or Wrong. Right lays a chip and the same team goes again, so a hot streak
    can run a long way. Wrong passes the turn.
 6. **Crossings.** Tapping a block another team holds draws a challenge card (rock paper scissors,
    hold your breath, staring contest, quick-fire maths, and more). Both teams play it out and tap
@@ -31,10 +34,10 @@ a separate `questions.js` bank, shipped as a PWA and wrapped as a TWA for Google
 
 | Colour | Name | Questions |
 | --- | --- | --- |
-| Green | إمام (Imam) | Islamic studies |
-| Red | أديب (Adeeb) | Culture and history |
-| Yellow | لمّاح (Lammah) | Riddles and quick wits |
 | Blue | فهيم (Fahim) | Science |
+| Yellow | أديب (Adeeb) | Culture and history |
+| Red | إمام (Imam) | Islamic studies |
+| Green | لمّاح (Lammah) | Riddles and quick wits |
 
 ## Special blocks
 
@@ -61,6 +64,23 @@ a separate `questions.js` bank, shipped as a PWA and wrapped as a TWA for Google
   lands back exactly there.
 - Randomness uses `crypto.getRandomValues` with modulo rejection, like Al Mohtal.
 
+## Sound
+
+- **Music.** A background groove synthesised live with Web Audio, so no music files ship: an
+  oud-like plucked string (Karplus-Strong) playing a maqam Hijaz line on D over a darbuka maqsum
+  rhythm (doum tek . tek doum . tek .), a shaker and a low drone, at 98 bpm. It drops low on the
+  question card and ducks under every clip.
+- **Block names.** Tapping a block says its name: فهيم, أديب, إمام, لمّاح. A two-colour block says
+  both. Crossings and wins have their own lines. The clips live in `audio/` as WAV. They are
+  currently rendered with the Windows Arabic voice (Naayf, ar-SA) as placeholders; a real
+  recording can replace any file under the same name.
+- **Timer.** Tick and tock alternate every second, and the last five seconds come in louder and
+  higher, ending on a buzzer.
+- **Results.** Right is a rising chime, wrong is a falling buzz, a laid chip is a drum hit and a
+  pluck, a crossing gets a drum roll, the win plays a Hijaz run with a fanfare.
+- Music and sounds have separate switches in setup, and the speaker on the map toggles both. Audio
+  starts on the first tap (browsers require it) and goes silent when the app is in the background.
+
 ## Look and feel
 
 Same system as Al Mohtal: light, dark and auto themes, violet brand (`#6d3bf5`), direction-aware
@@ -76,6 +96,7 @@ rains hexagons in the four colours.
 | --- | --- |
 | `index.html` | The whole game: screens, board, logic, both languages |
 | `questions.js` | Question bank (`DARB_Q`) and crossing challenges (`DARB_DUELS`) |
+| `audio/` | Spoken block names and the crossing and win lines |
 | `sw.js` | Service worker, offline cache. **Bump `CACHE` on every deploy** |
 | `manifest.json` | PWA manifest, drives the TWA wrapper |
 | `privacy.html` | Privacy policy for the Play listing |
