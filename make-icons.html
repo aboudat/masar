@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8"><title>Darb Icon Generator</title>
+<style>
+body{margin:0;padding:24px;background:#f4f5fa;color:#14121f;font-family:system-ui,sans-serif}
+button{padding:12px 24px;font-size:16px;margin:6px;cursor:pointer;border:0;border-radius:8px;background:#6d3bf5;color:#fff;font-weight:bold}
+canvas{margin:10px;border:1px solid #e5e6f0;border-radius:12px;width:256px;height:256px}
+h2{margin-top:24px}
+p{color:#75748e;line-height:1.6}
+/* ?bare=512 shows only the icon at full size, for headless screenshots */
+body.bare{padding:0;overflow:hidden}
+body.bare canvas{margin:0;border:0;border-radius:0}
+body.bare .ui{display:none}
+</style></head>
+<body>
+<div class="ui">
+<h1>درب — Icon Generator</h1>
+<p>Click each button to download the PNG, then save both files into the <b>darb/</b> folder.</p>
+<p><button onclick="download(192)">Download icon-192.png</button>
+   <button onclick="download(512)">Download icon-512.png</button></p>
+<h2>Preview</h2>
+</div>
+<canvas id="c" width="512" height="512"></canvas>
+
+<script>
+// four blocks in a climbing path, a chip on the last one, matching the in-app logo
+const BLOCKS = [[28.3, 69.5, '#1f9d55'], [39.2, 50.75, '#f2b200'], [60.8, 50.75, '#e5484d'], [71.7, 32, '#2f6fe4']];
+
+function hex(ctx, cx, cy, r) {
+  ctx.beginPath();
+  for (let k = 0; k < 6; k++) {
+    const a = Math.PI / 180 * (60 * k - 90);
+    const x = cx + r * Math.cos(a), y = cy + r * Math.sin(a);
+    if (k) ctx.lineTo(x, y); else ctx.moveTo(x, y);
+  }
+  ctx.closePath();
+}
+
+function drawIcon(ctx, size) {
+  const s = size, k = s / 100;
+  const P = v => v * k;
+
+  const g = ctx.createLinearGradient(0, 0, s, s);
+  g.addColorStop(0, '#9b6bff');
+  g.addColorStop(0.55, '#6d3bf5');
+  g.addColorStop(1, '#4d1fd0');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, s, s);
+
+  const spot = ctx.createRadialGradient(P(36), P(30), P(4), P(50), P(46), P(58));
+  spot.addColorStop(0, 'rgba(255,255,255,0.22)');
+  spot.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = spot;
+  ctx.fillRect(0, 0, s, s);
+
+  // keep the mark inside the maskable safe zone
+  ctx.save();
+  ctx.translate(P(50), P(50));
+  ctx.scale(0.74, 0.74);
+  ctx.translate(-P(50), -P(51));
+
+  ctx.save();
+  ctx.shadowColor = 'rgba(40,10,110,0.45)';
+  ctx.shadowBlur = P(6);
+  ctx.shadowOffsetY = P(3);
+  BLOCKS.forEach(([x, y, col]) => {
+    hex(ctx, P(x), P(y), P(11.6));
+    ctx.fillStyle = col;
+    ctx.fill();
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = P(2.4);
+    ctx.strokeStyle = col;
+    ctx.stroke();
+  });
+  ctx.restore();
+
+  ctx.beginPath();
+  ctx.arc(P(71.7), P(32), P(6.4), 0, Math.PI * 2);
+  ctx.fillStyle = '#fff';
+  ctx.fill();
+  ctx.lineWidth = P(3);
+  ctx.strokeStyle = '#4d1fd0';
+  ctx.stroke();
+  ctx.restore();
+}
+
+const bare = +new URLSearchParams(location.search).get('bare');
+const canvas = document.getElementById('c');
+if (bare) {
+  document.body.classList.add('bare');
+  canvas.width = canvas.height = bare;
+  canvas.style.width = canvas.style.height = bare + 'px';
+  drawIcon(canvas.getContext('2d'), bare);
+} else {
+  drawIcon(canvas.getContext('2d'), 512);
+}
+
+function download(size) {
+  const c = document.createElement('canvas');
+  c.width = c.height = size;
+  drawIcon(c.getContext('2d'), size);
+  const a = document.createElement('a');
+  a.download = 'icon-' + size + '.png';
+  a.href = c.toDataURL('image/png');
+  a.click();
+}
+</script>
+</body>
+</html>
