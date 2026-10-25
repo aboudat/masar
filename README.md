@@ -118,6 +118,10 @@ on that device.
 
 ## Deploying and packaging
 
+Live on Cloudflare Pages at **https://darb-638.pages.dev** (project `darb`). Publish with
+`./deploy.sh` after bumping `CACHE` in `sw.js`.
+
+
 Same as Al Mohtal: Netlify for the live origin, GitHub Pages from `main` for iPhone testing
 (Safari, Share, Add to Home Screen), and Bubblewrap for the Play build. `assetlinks.json` assumes
 the package name `app.netlify.darb.twa`. Confirm it against the Bubblewrap config and paste in the
