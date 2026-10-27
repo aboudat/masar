@@ -322,6 +322,23 @@
     100% { opacity:1; transform:scale(1) rotate(0deg); }
   }
 
+  /* ---------------- spider web ---------------- */
+  .ban { flex:0 0 auto; font-size:13px; font-weight:900; color:#fff; padding:6px 11px; border-radius:999px; }
+  #board .banned { opacity:.22; }
+  .webcard { position:relative; overflow:hidden; width:100%; max-width:340px; color:#fff;
+             background:linear-gradient(160deg, #3a3a52, #14121f); border-radius:28px; padding:26px 22px 22px;
+             box-shadow:var(--sh-md); display:flex; flex-direction:column; align-items:center; gap:10px;
+             animation:stampIn .6s cubic-bezier(.18,1.6,.32,1) both; }
+  .webart { position:absolute; inset:-20% -20% auto; width:140%; opacity:.16; pointer-events:none; }
+  .webcard > :not(.webart) { position:relative; }
+  .webcard small { font-size:13px; font-weight:800; letter-spacing:1px; opacity:.8; }
+  .webcard b { font-size:26px; font-weight:900; }
+  .webhex { width:96px; height:96px; clip-path:polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+            display:flex; align-items:center; justify-content:center; font-size:46px; font-weight:900;
+            animation:pop .5s .35s cubic-bezier(.2,1.3,.4,1) both; }
+  .webcard p { font-size:19px; font-weight:800; line-height:1.55; }
+  .webcard i { font-style:normal; font-size:13px; font-weight:700; opacity:.7; line-height:1.5; }
+
   /* ---------------- win ---------------- */
   .winav { width:110px; height:110px; border-radius:38px; color:#fff; font-size:48px; font-weight:900;
            display:flex; align-items:center; justify-content:center; box-shadow:var(--sh-md);
@@ -529,6 +546,7 @@
     <div class="tav" id="turnAv"></div>
     <div class="ttext"><small data-t="turnOf"></small><b id="turnName"></b></div>
     <span class="streak gone" id="streak"></span>
+    <span class="ban gone" id="banPill"></span>
   </div>
   <div class="boardwrap"><svg id="board" aria-label="board"></svg></div>
   <footer class="panel-bot">
@@ -587,6 +605,24 @@
       <button id="duelWinA" class="teambtn"></button>
       <button id="duelWinB" class="teambtn"></button>
     </div>
+  </footer>
+</section>
+
+<!-- ================= SPIDER WEB ================= -->
+<section id="scr-web" class="screen">
+  <header class="hdr"><span class="step" data-t="webTitle"></span><span class="step" id="webTeam"></span></header>
+  <div class="mid">
+    <div class="webcard">
+      <svg class="webart" viewBox="-50 -50 100 100" aria-hidden="true" id="webArt"></svg>
+      <small data-t="webKicker"></small>
+      <b id="webHead"></b>
+      <div class="webhex" id="webHex"></div>
+      <p id="webText"></p>
+      <i data-t="webNote"></i>
+    </div>
+  </div>
+  <footer class="bot">
+    <button id="webOk" class="primary" data-t="webOk"></button>
   </footer>
 </section>
 
@@ -653,15 +689,18 @@ if ('serviceWorker' in navigator) {
     { id:'fahim',  color:'#2f6fe4', ar:'فهيم',  en:'Fahim',  subAr:'علوم',         subEn:'Science' },
     { id:'adeeb',  color:'#f2b200', ar:'أديب',  en:'Adeeb',  subAr:'ثقافة وتاريخ', subEn:'Culture & history' },
     { id:'imam',   color:'#e5484d', ar:'إمام',  en:'Imam',   subAr:'دين إسلامي',   subEn:'Islamic studies' },
-    { id:'lammah', color:'#1f9d55', ar:'لمّاح', en:'Lammah', subAr:'ألغاز وفطنة',  subEn:'Riddles & wits' }
+    { id:'lammah', color:'#1f9d55', ar:'لمّاح', en:'Lammah', subAr:'ألغاز وفطنة',  subEn:'Riddles & wits' },
+    { id:'fannan', color:'#9b51e0', ar:'فنّان', en:'Fannan', subAr:'فن وأفلام وموسيقى', subEn:'Art, film & music' }
   ];
   const CAT = {};
   CATS.forEach(c => { CAT[c.id] = c; });
   const Q = window.DARB_Q || {};
+  const HARD = window.DARB_HARD || {};
   const DUELS = window.DARB_DUELS || [];
+  const WEBS = window.DARB_WEBS || [['', '']];
 
-  // team chips stay clear of the four block colours, so a chip never blends into its block
-  const TEAM_COLORS = ['#7c3aed', '#f76b15', '#d6409f', '#475569'];
+  // team chips stay clear of the five block colours, so a chip never blends into its block
+  const TEAM_COLORS = ['#f76b15', '#d6409f', '#334155', '#8b5a2b'];
   /* the map is a hexagon with six sides: top, upper right, lower right, bottom, lower left,
      upper left. The first two teams cross on the diagonals so their paths make an X through the
      middle, the third climbs straight up through the same middle, the fourth comes down into it. */
@@ -688,10 +727,22 @@ if ('serviceWorker' in navigator) {
         'كل إجابة صحيحة تضع حجراً وتلعبون مرة أخرى. الإجابة الخاطئة تنقل الدور.',
         'الخانة بلونين تختارون سؤالها، والخانة ×2 تحتاج إجابتين صحيحتين متتاليتين.',
         'إذا اخترتم خانة عليها حجر لفريق آخر، فهو تقاطع: بطاقة تحدٍّ بينكما، والفائز يأخذ الخانة.',
+        'خانة الشبكة 🕸 تأخذونها بلا سؤال، لكنكم تسحبون بطاقة تمنع عليكم لوناً كاملاً، فيطول دربكم، وينتهي دوركم.',
         'أول فريق يصل دربه المتصل إلى الضلع المقابل يفوز.'
       ],
       legendTwo:'خانة بلونين', legendTwoSub:'اختاروا السؤال',
       legendMulti:'خانة ×2', legendMultiSub:'سؤالان متتاليان',
+      legendWeb:'خانة الشبكة', legendWebSub:'تمنع عليكم لوناً',
+      selWeb:'خانة الشبكة! خذوها بلا سؤال، لكنكم ستسحبون بطاقة تمنع عليكم لوناً، وينتهي دوركم.',
+      webBtn:'ادخلوا الشبكة',
+      selTwoOne:(cat) => 'خانة بلونين، لكن أحدهما ممنوع عليكم. سؤالكم من ' + cat + '.',
+      webTitle:'الشبكة',
+      webKicker:'بطاقة الشبكة',
+      webText:(cat) => 'لا يمكنكم أخذ أي خانة من لون ' + cat + ' بعد الآن. ابحثوا عن درب آخر!',
+      webNote:'إذا علقتم في شبكة أخرى، يحل اللون الجديد محل القديم.',
+      webOk:'فهمنا',
+      banPill:(cat) => '🕸 بلا ' + cat,
+      msgWeb:(name, cat) => name + ' علق في الشبكة ولم يعد يستطيع أخذ خانات ' + cat + '. انتقل الدور.',
       rulesLine:(n, cells) => (n === 2 ? 'فريقان' : n + ' فرق') + ' على خريطة من ' + cells + ' خانة',
       setupTitle:'الفرق',
       setupLead:'من فريقين إلى أربعة. الفريق قد يكون لاعباً واحداً. السهم يبين اتجاه عبور كل فريق.',
@@ -780,10 +831,22 @@ if ('serviceWorker' in navigator) {
         'Every right answer lays a chip and you go again. A wrong answer passes the turn.',
         'A two-colour block lets you pick the question. A ×2 block needs two right answers in a row.',
         'Pick a block another team holds and your paths cross: draw a challenge card, and the winner takes the block.',
+        'A web block 🕸 is yours with no question, but you draw a card that bans a whole colour for you, so your path gets longer, and your turn ends.',
         'The first team whose connected path reaches the far side wins.'
       ],
       legendTwo:'Two colours', legendTwoSub:'You pick the question',
       legendMulti:'×2 block', legendMultiSub:'Two in a row',
+      legendWeb:'Web block', legendWebSub:'Bans you a colour',
+      selWeb:'A web block! It’s yours with no question, but you’ll draw a card that bans you a colour, and your turn ends.',
+      webBtn:'Step into the web',
+      selTwoOne:(cat) => 'Two-colour block, but one colour is banned for you. Your question is ' + cat + '.',
+      webTitle:'The web',
+      webKicker:'Web card',
+      webText:(cat) => 'You can no longer take any ' + cat + ' block. Find another way!',
+      webNote:'Get caught in another web and the new colour replaces this one.',
+      webOk:'Got it',
+      banPill:(cat) => '🕸 no ' + cat,
+      msgWeb:(name, cat) => name + ' got caught in the web and can no longer take ' + cat + ' blocks. The turn moves on.',
       rulesLine:(n, cells) => n + ' teams on a ' + cells + '-block map',
       setupTitle:'Teams',
       setupLead:'Two to four teams. A team can be one player. The arrow shows which way each team crosses.',
@@ -1031,6 +1094,19 @@ if ('serviceWorker' in navigator) {
     return s;
   }
 
+  // a spider web inside a block: spokes to each corner, two rings, and the spider in the middle
+  const WEB_BASE = '#4a4a62';
+  function webMarkup(x, y, r, base) {
+    const p = hexPts(x, y, r);
+    let s = base ? '<polygon points="' + ptsStr(p) + '" fill="' + WEB_BASE + '"/>' : '';
+    const st = ' fill="none" stroke="rgba(255,255,255,.82)" stroke-width="' + (r * 0.06).toFixed(2) + '"';
+    s += '<path' + st + ' d="' + p.map(v => 'M' + x.toFixed(2) + ' ' + y.toFixed(2) + 'L' + v[0].toFixed(2) + ' ' + v[1].toFixed(2)).join('') + '"/>';
+    [0.4, 0.72].forEach(k => { s += '<polygon' + st + ' points="' + ptsStr(hexPts(x, y, r * k)) + '"/>'; });
+    s += '<circle cx="' + x.toFixed(2) + '" cy="' + y.toFixed(2) + '" r="' + (r * 0.17).toFixed(2) +
+         '" fill="#14121f" stroke="rgba(255,255,255,.9)" stroke-width="' + (r * 0.05).toFixed(2) + '"/>';
+    return s;
+  }
+
   // small block glyph for the legend
   function miniHex(colors, label) {
     const p = hexPts(15, 15, 13.5);
@@ -1207,7 +1283,7 @@ if ('serviceWorker' in navigator) {
         delay ? setTimeout(go, delay) : go();
       } catch (e) {}
     }
-    const NOTE_OF = { fahim:F.D5, adeeb:F.A4, imam:F.Fs4, lammah:F.G4 };
+    const NOTE_OF = { fahim:F.D5, adeeb:F.A4, imam:F.Fs4, lammah:F.G4, fannan:F.Bb4 };
 
     return {
       unlock, setMusic, quiet,
@@ -1276,6 +1352,22 @@ if ('serviceWorker' in navigator) {
         [0, 0.36, 0.72, 0.9].forEach(d => doum(t + d, 0.9));
         [F.D5, 739.99, 880].forEach(f => tone('triangle', f, f, t + 0.8, 1.2, 0.18));
         voice('win', 1300);
+      },
+      // tapping a web: a low creak of a string
+      creep() {
+        if (!sfxOn()) return;
+        const t = ctx.currentTime;
+        [F.Eb4, F.D4, F.A3].forEach((f, k) => pluck(f / 2, t + k * 0.16, 0.5));
+        noise(t, 0.5, 0.06, 'bandpass', 600, 4);
+      },
+      // caught: a falling Hijaz run, a tremble and the spoken line
+      web() {
+        if (!sfxOn()) return;
+        const t = ctx.currentTime;
+        ['D5','C5','Bb4','A4','G4','Fs4','Eb4','D4'].forEach((k, i) => pluck(F[k], t + i * 0.07, 0.5));
+        for (let k = 0; k < 6; k++) tone('sine', 110 - k * 4, 100 - k * 4, t + 0.6 + k * 0.08, 0.1, 0.18);
+        doum(t + 0.6, 0.9);
+        voice('web', 900);
       },
       // a phone that is locked or switched away goes silent, and picks up again on return
       suspend(off) { if (!ctx) return; off ? ctx.suspend() : ctx.resume(); }
@@ -1376,6 +1468,8 @@ if ('serviceWorker' in navigator) {
           '</b><small>' + esc(t('legendTwoSub')) + '</small></div></div>';
     lg += '<div class="lg">' + miniHex(['#8a8aa3'], '×2') + '<div><b>' + esc(t('legendMulti')) +
           '</b><small>' + esc(t('legendMultiSub')) + '</small></div></div>';
+    lg += '<div class="lg"><svg viewBox="0 0 30 30" aria-hidden="true">' + webMarkup(15, 15, 13.5, true) + '</svg><div><b>' +
+          esc(t('legendWeb')) + '</b><small>' + esc(t('legendWebSub')) + '</small></div></div>';
     $('howLegend').innerHTML = lg;
     $('rulesLegend').innerHTML = lg;
   }
@@ -1461,8 +1555,8 @@ if ('serviceWorker' in navigator) {
       if (state.special) {
         const roll = rand(100);
         if (roll < 12) {                   // two-colour block
-          let b = CATS[rand(4)].id;
-          while (b === a) b = CATS[rand(4)].id;
+          let b = CATS[rand(CATS.length)].id;
+          while (b === a) b = CATS[rand(CATS.length)].id;
           cell.c.push(b);
         } else if (roll < 21) {            // ×2 block
           cell.m = 2;
@@ -1470,12 +1564,23 @@ if ('serviceWorker' in navigator) {
       }
       cells.push(cell);
     }
+    // spider webs: about one block in seventeen, never on the rim, so nobody starts in one
+    if (state.special) {
+      const inner = [];
+      for (let i = 0; i < count; i++) {
+        const [q, r] = GEO.list[i];
+        if (Math.max(Math.abs(q), Math.abs(r), Math.abs(q + r)) < N) inner.push(i);
+      }
+      shuffle(inner).slice(0, Math.max(2, Math.round(count / 17))).forEach(i => { cells[i] = { c:[], m:1, w:1 }; });
+    }
     state.game = {
       N, cells,
       owner:new Array(count).fill(-1),
       names:state.teams.map((s, i) => (s || '').trim() || (STR[state.lang].defTeam + ' ' + (i + 1))),
       teams:state.teams.length,
       turn:0, round:1, streak:0, sel:-1, last:-1,
+      ban:{},           // team -> the colour a web card took from it
+      usedDuels:[],     // challenge cards already drawn this game
       msg:{ k:'msgStart', a:[] },
       pending:null,
       winner:-1
@@ -1484,14 +1589,25 @@ if ('serviceWorker' in navigator) {
   }
 
   /* ---------------- rules of movement ---------------- */
+  // the colours of a block a team may still answer, after any web ban
+  function allowedCats(i, team) {
+    const g = state.game, ban = g.ban && g.ban[team];
+    return g.cells[i].c.filter(id => id !== ban);
+  }
+  // a block is out of bounds when every one of its colours is banned for the team
+  function blocked(i, team) {
+    const cell = state.game.cells[i];
+    return !cell.w && allowedCats(i, team).length === 0;
+  }
+
   // a team may claim anything touching one of its chips, or any block on its starting side
   function targets(team) {
     const g = state.game, out = new Set();
     geo(g.N);
     for (let i = 0; i < g.cells.length; i++) {
       if (g.owner[i] === team) {
-        neighbours(i).forEach(j => { if (g.owner[j] !== team) out.add(j); });
-      } else if (onEdge(i, START[team])) {
+        neighbours(i).forEach(j => { if (g.owner[j] !== team && !blocked(j, team)) out.add(j); });
+      } else if (onEdge(i, START[team]) && !blocked(i, team)) {
         out.add(i);
       }
     }
@@ -1552,8 +1668,13 @@ if ('serviceWorker' in navigator) {
       if (i === g.sel) cls.push('sel');
       const p = hexPts(x, y, R * 0.93);
       s += '<g class="' + cls.join(' ') + '" data-i="' + i + '">';
-      s += '<g class="face' + (can.has(i) || own >= 0 || g.sel === i ? '' : ' dimmed') + '">';
-      if (cell.c.length === 2) {
+      // blocks the team on turn may never take because of a web card fade right back
+      const faded = own < 0 && blocked(i, g.turn) ? ' banned'
+                  : (can.has(i) || own >= 0 || g.sel === i ? '' : ' dimmed');
+      s += '<g class="face' + faded + '">';
+      if (cell.w) {
+        s += webMarkup(x, y, R * 0.93, true);
+      } else if (cell.c.length === 2) {
         s += '<polygon points="' + ptsStr([p[0], p[1], p[2], p[3]]) + '" fill="' + CAT[cell.c[0]].color + '"/>';
         s += '<polygon points="' + ptsStr([p[3], p[4], p[5], p[0]]) + '" fill="' + CAT[cell.c[1]].color + '"/>';
       } else {
@@ -1582,6 +1703,12 @@ if ('serviceWorker' in navigator) {
     $('turnName').style.color = colorOf(g.turn);
     $('streak').classList.toggle('gone', g.streak < 2);
     $('streak').textContent = t('streak')(g.streak);
+    const ban = g.ban && g.ban[g.turn];
+    $('banPill').classList.toggle('gone', !ban);
+    if (ban) {
+      $('banPill').textContent = t('banPill')(catName(ban));
+      $('banPill').style.background = CAT[ban].color;
+    }
   }
 
   function renderPanel() {
@@ -1619,11 +1746,23 @@ if ('serviceWorker' in navigator) {
       act.appendChild(b);
       return;
     }
-    if (cell.c.length === 2) {
+    if (cell.w) {
+      msg.textContent = t('selWeb');
+      const b = document.createElement('button');
+      b.className = 'catbtn';
+      b.style.width = '100%';
+      b.style.background = 'linear-gradient(150deg, #5a5a78, #1c1b29)';
+      b.textContent = '🕸 ' + t('webBtn');
+      b.addEventListener('click', startWeb);
+      act.appendChild(b);
+      return;
+    }
+    const cats = allowedCats(sel, g.turn);
+    if (cats.length === 2) {
       msg.textContent = t('selTwo');
       const row = document.createElement('div');
       row.className = 'pickrow';
-      cell.c.forEach(id => {
+      cats.forEach(id => {
         const b = document.createElement('button');
         b.className = 'catbtn';
         b.style.background = grad(CAT[id].color);
@@ -1634,8 +1773,9 @@ if ('serviceWorker' in navigator) {
       act.appendChild(row);
       return;
     }
-    const id = cell.c[0];
-    msg.textContent = cell.m > 1 ? t('selMulti')(catName(id)) : t('selOne')(catName(id));
+    const id = cats[0];
+    msg.textContent = cell.c.length === 2 ? t('selTwoOne')(catName(id))
+                    : cell.m > 1 ? t('selMulti')(catName(id)) : t('selOne')(catName(id));
     const b = document.createElement('button');
     b.className = 'catbtn';
     b.style.width = '100%';
@@ -1662,7 +1802,8 @@ if ('serviceWorker' in navigator) {
     if (g.sel >= 0) {
       const own = g.owner[i];
       if (own >= 0 && own !== g.turn) Sound.alarm();
-      else Sound.announce(g.cells[i].c);     // the block says its own name
+      else if (g.cells[i].w) Sound.creep();
+      else Sound.announce(allowedCats(i, g.turn));     // the block says its own name
     }
     save();
     renderBoard();
@@ -1685,7 +1826,11 @@ if ('serviceWorker' in navigator) {
     let fresh = [];
     for (let k = 0; k < list.length; k++) if (used.indexOf(k) < 0) fresh.push(k);
     if (!fresh.length) { used = []; fresh = list.map((_, k) => k); }   // the whole deck has been seen
-    const id = fresh[rand(fresh.length)];
+    // two cards in three come from the harder end of the deck while any are left
+    const hardFrom = HARD[cat] || list.length;
+    const hard = fresh.filter(k => k >= hardFrom);
+    const pool = hard.length && rand(3) < 2 ? hard : fresh;
+    const id = pool[rand(pool.length)];
     used.push(id);
     state.used[cat] = used;
     return id;
@@ -1826,7 +1971,13 @@ if ('serviceWorker' in navigator) {
   /* ---------------- crossings ---------------- */
   function startDuel() {
     const g = state.game;
-    g.pending = { kind:'duel', cell:g.sel, def:g.owner[g.sel], d:rand(DUELS.length || 1) };
+    // no challenge card comes up twice in one game until the whole deck has been played
+    if (!Array.isArray(g.usedDuels)) g.usedDuels = [];
+    let fresh = DUELS.map((_, k) => k).filter(k => g.usedDuels.indexOf(k) < 0);
+    if (!fresh.length) { g.usedDuels = []; fresh = DUELS.map((_, k) => k); }
+    const d = fresh.length ? fresh[rand(fresh.length)] : 0;
+    g.usedDuels.push(d);
+    g.pending = { kind:'duel', cell:g.sel, def:g.owner[g.sel], d };
     save();
     showDuel();
   }
@@ -1862,6 +2013,56 @@ if ('serviceWorker' in navigator) {
     }
   }
 
+  /* ---------------- spider webs ----------------
+     the block is taken with no question, then a web card bans one colour for the team for the
+     rest of the game (a later web swaps it for a new one), and the turn ends */
+  function startWeb() {
+    const g = state.game, i = g.sel, team = g.turn;
+    if (!(i >= 0 && g.cells[i].w)) return;
+    const old = g.ban && g.ban[team];
+    const choices = CATS.map(c => c.id).filter(id => id !== old);
+    const ban = choices[rand(choices.length)];
+    if (!g.ban) g.ban = {};
+    g.ban[team] = ban;
+    g.owner[i] = team;
+    g.last = i;
+    g.sel = -1;
+    g.pending = { kind:'web', cell:i, ban, line:rand(WEBS.length) };
+    if (hasCrossed(team)) {        // a web on the final step still wins the game
+      g.pending = null;
+      g.winner = team;
+      save();
+      showWin();
+      return;
+    }
+    save();
+    showWeb();
+  }
+
+  function showWeb() {
+    const g = state.game, p = g.pending, c = CAT[p.ban];
+    $('webTeam').textContent = nameOf(g.turn);
+    $('webTeam').style.color = colorOf(g.turn);
+    $('webArt').innerHTML = webMarkup(0, 0, 48, false);
+    const line = WEBS[p.line] || WEBS[0];
+    $('webHead').textContent = state.lang === 'ar' ? line[0] : line[1];
+    $('webHex').style.background = grad(c.color);
+    $('webHex').textContent = '✕';
+    $('webText').textContent = t('webText')(catName(p.ban));
+    Sound.web();
+    buzz([40, 60, 40, 60, 120]);
+    show('scr-web', 1);
+  }
+
+  function webDone() {
+    const g = state.game, p = g.pending;
+    if (!p || p.kind !== 'web') return;
+    g.msg = { k:'msgWeb', a:[nameOf(g.turn), catName(p.ban)] };
+    nextTurn();
+    save();
+    showBoard(-1);
+  }
+
   /* ---------------- winning ---------------- */
   const reduceMotion = window.matchMedia
     && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1873,7 +2074,7 @@ if ('serviceWorker' in navigator) {
     for (let k = 0; k < 46; k++) {
       const i = document.createElement('i');
       i.style.left = rand(100) + '%';
-      i.style.background = CATS[k % 4].color;
+      i.style.background = CATS[k % CATS.length].color;
       i.style.animationDuration = (1.8 + rand(16) / 10) + 's';
       i.style.animationDelay = (rand(9) / 10) + 's';
       const sz = 10 + rand(12);
@@ -1942,6 +2143,7 @@ if ('serviceWorker' in navigator) {
     if (!g) return;
     if (g.pending && g.pending.kind === 'q') { showBoardQuiet(); showQuestion(1); return; }
     if (g.pending && g.pending.kind === 'duel') { showBoardQuiet(); showDuel(); return; }
+    if (g.pending && g.pending.kind === 'web') { showBoardQuiet(); showWeb(); return; }
     showBoard(1);
   }
   // paint the board behind a card so "back" lands on a live map
@@ -2057,6 +2259,7 @@ if ('serviceWorker' in navigator) {
   });
 
   $('againBtn').addEventListener('click', () => { showRules(1); });
+  $('webOk').addEventListener('click', webDone);
   $('editBtn').addEventListener('click', () => show('scr-setup', -1));
 
   /* ---------------- boot ---------------- */
@@ -2082,7 +2285,7 @@ if ('serviceWorker' in navigator) {
     splashDone = true;
     $('scr-splash').classList.remove('on');
     if (hash === 'setup') $('scr-setup').classList.add('on');
-    else if (hash === 'board' || hash === 'q' || hash === 'duel' || hash === 'win') {
+    else if (hash === 'board' || hash === 'q' || hash === 'duel' || hash === 'win' || hash === 'web') {
       state.teams = state.teams.length >= 2 ? state.teams : ['', ''];
       newGame();
       const g = state.game, N = g.N;
@@ -2090,6 +2293,8 @@ if ('serviceWorker' in navigator) {
       [[-N, 2], [-N + 1, 1], [-N + 2, 0]].forEach(([q, r]) => { g.owner[at(q, r)] = 0; });
       [[N - 2, 2], [N - 3, 2], [N - 4, 2]].forEach(([q, r]) => { g.owner[at(q, r)] = 1; });
       const front = at(-N + 3, 0);
+      g.cells[front] = hash === 'web' ? { c:[], m:1, w:1 } : { c:['fannan'], m:1 };
+      if (hash === 'web') { g.sel = front; startWeb(); $('scr-web').classList.add('on'); }
       if (hash === 'board') { g.sel = front; showBoardQuiet(); $('scr-board').classList.add('on'); }
       else if (hash === 'q') { g.sel = front; startQuestions(g.cells[g.sel].c[0]); $('scr-q').classList.add('on'); flipCard(); }
       else if (hash === 'duel') { g.owner[front] = 1; g.sel = front; startDuel(); $('scr-duel').classList.add('on'); }

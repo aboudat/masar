@@ -1,4 +1,4 @@
-const CACHE = 'darb-v2';
+const CACHE = 'darb-v3';
 const ASSETS = [
   './',
   './index.html',
@@ -11,7 +11,9 @@ const ASSETS = [
   './audio/imam.wav',
   './audio/lammah.wav',
   './audio/duel.wav',
-  './audio/win.wav'
+  './audio/win.wav',
+  './audio/fannan.wav',
+  './audio/web.wav'
 ];
 
 self.addEventListener('install', (e) => {

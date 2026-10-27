@@ -30,7 +30,7 @@ a separate `questions.js` bank, shipped as a PWA and wrapped as a TWA for Google
    the winner. If the challenger wins, the block changes hands and they keep playing.
 7. **The win.** The first team with a connected chain of chips from its own side to the far side wins.
 
-## The four colours
+## The five colours
 
 | Colour | Name | Questions |
 | --- | --- | --- |
@@ -38,12 +38,19 @@ a separate `questions.js` bank, shipped as a PWA and wrapped as a TWA for Google
 | Yellow | أديب (Adeeb) | Culture and history |
 | Red | إمام (Imam) | Islamic studies |
 | Green | لمّاح (Lammah) | Riddles and quick wits |
+| Purple | فنّان (Fannan) | Art, film and music, Arabic and international |
 
 ## Special blocks
 
 - **Two-colour blocks** (about 12% of the map) let the team choose which of the two questions to take.
 - **×2 blocks** (about 9%) need two right answers in a row to claim.
-- Both can be switched off in setup.
+- **Spider-web blocks** (about one in seventeen, never on the rim) are taken with no question,
+  but the team draws a web card that bans one colour for it for the rest of the game, so its path
+  has to go the long way round, and the turn ends. Banned blocks fade out on that team's turns,
+  a two-colour block with one banned colour offers only the other, and a badge on the turn bar
+  shows the ban. A second web swaps the ban for a new colour rather than adding one, so a team
+  can never be walled in.
+- All three can be switched off in setup.
 
 ## Game rules baked in
 
@@ -53,7 +60,10 @@ a separate `questions.js` bank, shipped as a PWA and wrapped as a TWA for Google
   can be reconnected later.
 - Questions are not repeated until every card of that colour has been asked. That memory is
   kept on the device across games, so a family can play many games without repeats.
-- The bank holds about 105 questions per colour (420 in all) plus 22 challenge cards.
+- The bank holds about 710 questions across the five colours, plus 44 challenge cards.
+  Each list has an easier part and a harder tail; `DARB_HARD` marks where the harder cards
+  start, and two draws in three come from the harder cards while any are left.
+- No challenge card repeats within a game until all 44 have been played.
   **Append new entries at the end of a list and never reorder**, because the "already asked"
   memory stores array positions.
 - Riddles do not always translate, so some Lammah entries carry a different riddle in each
