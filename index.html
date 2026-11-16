@@ -927,7 +927,7 @@ if ('serviceWorker' in navigator) {
     special:true,
     music:true,
     sfx:true,
-    used:{},        // question ids already asked, per colour, kept across games
+    hist:{},        // question rotation history per category (see Rotation), kept across games
     game:null
   };
 
@@ -949,8 +949,11 @@ if ('serviceWorker' in navigator) {
       if (typeof d.special === 'boolean') state.special = d.special;
       if (typeof d.music === 'boolean') state.music = d.music;
       if (typeof d.sfx === 'boolean') state.sfx = d.sfx;
-      if (d.used && typeof d.used === 'object') {
-        CATS.forEach(c => { if (Array.isArray(d.used[c.id])) state.used[c.id] = d.used[c.id].filter(n => typeof n === 'number'); });
+      if (d.hist && typeof d.hist === 'object') {
+        CATS.forEach(c => { if (Rotation.valid(d.hist[c.id])) state.hist[c.id] = d.hist[c.id]; });
+      }
+      if (d.used && typeof d.used === 'object') {      // the first format: plain lists of asked ids
+        CATS.forEach(c => { if (!state.hist[c.id] && Array.isArray(d.used[c.id])) state.hist[c.id] = Rotation.fromList(d.used[c.id]); });
       }
       if (d.game && Array.isArray(d.game.cells) && Array.isArray(d.game.owner) &&
           [3, 4, 5].indexOf(d.game.N) >= 0 && d.game.cells.length === cellCount(d.game.N) &&
@@ -963,10 +966,48 @@ if ('serviceWorker' in navigator) {
       localStorage.setItem(KEY, JSON.stringify({
         lang:state.lang, theme:state.theme, teams:state.teams, size:state.size,
         timer:state.timer, special:state.special, music:state.music, sfx:state.sfx,
-        used:state.used, game:state.game
+        hist:state.hist, game:state.game
       }));
     } catch (e) {}
   }
+
+  /* @rotation-start
+     Question rotation, shared by the game and check-questions.js (which cuts this block out and
+     runs it, so keep it self-contained: no DOM, no names from outside the block).
+     A history is { n: last stamp, p: { questionIndex: stamp } }. Every time a question is shown it
+     gets the next stamp. A question this device has never shown always beats one it has shown, so
+     nothing repeats until a whole pool has been played; after that the one shown longest ago comes
+     back first, never the one from the last game. */
+  const Rotation = {
+    played(hist, i) { return !!(hist && hist.p && Object.prototype.hasOwnProperty.call(hist.p, i)); },
+    fresh(cands, hist) { return cands.filter(i => !Rotation.played(hist, i)); },
+    oldest(cands, hist) {
+      let best = cands[0];
+      for (const i of cands) if (hist.p[i] < hist.p[best]) best = i;
+      return best;
+    },
+    // the one rule both games use. prefer (optional) narrows the unseen ones, for example
+    // "not an answer already on this board" or "from the harder end of the deck"
+    choose(cands, hist, rnd, prefer) {
+      const fresh = Rotation.fresh(cands, hist);
+      const best = prefer ? fresh.filter(prefer) : [];
+      if (best.length) return best[rnd(best.length)];
+      if (fresh.length) return fresh[rnd(fresh.length)];
+      return Rotation.oldest(cands, hist);    // the whole pool has been shown: oldest comes back first
+    },
+    mark(hist, i) {
+      hist.n = (hist.n || 0) + 1;
+      (hist.p || (hist.p = {}))[i] = hist.n;
+    },
+    // an old-style list of played indices becomes a history in the same order
+    fromList(list) {
+      const h = { n: 0, p: {} };
+      (Array.isArray(list) ? list : []).forEach(i => { if (typeof i === 'number') Rotation.mark(h, i); });
+      return h;
+    },
+    valid(h) { return !!(h && typeof h === 'object' && typeof h.n === 'number' && h.p && typeof h.p === 'object'); }
+  };
+  /* @rotation-end */
 
   /* ---------------- helpers ---------------- */
   function rand(n) {
@@ -1824,19 +1865,17 @@ if ('serviceWorker' in navigator) {
   }
 
   /* ---------------- questions ---------------- */
+  /* A card counts as asked the moment it is drawn (the game saves right after), so quitting or
+     resuming can never bring it back. Unseen cards always come first, and two in three of them
+     come from the harder end of the deck while any are left. Once every card of a category has
+     been asked, the one asked longest ago comes back first. */
   function pickQ(cat) {
     const list = Q[cat] || [];
-    let used = state.used[cat] || [];
-    let fresh = [];
-    for (let k = 0; k < list.length; k++) if (used.indexOf(k) < 0) fresh.push(k);
-    if (!fresh.length) { used = []; fresh = list.map((_, k) => k); }   // the whole deck has been seen
-    // two cards in three come from the harder end of the deck while any are left
+    const h = Rotation.valid(state.hist[cat]) ? state.hist[cat] : (state.hist[cat] = { n: 0, p: {} });
+    const all = list.map((_, k) => k);
     const hardFrom = HARD[cat] || list.length;
-    const hard = fresh.filter(k => k >= hardFrom);
-    const pool = hard.length && rand(3) < 2 ? hard : fresh;
-    const id = pool[rand(pool.length)];
-    used.push(id);
-    state.used[cat] = used;
+    const id = Rotation.choose(all, h, rand, rand(3) < 2 ? (k => k >= hardFrom) : null);
+    Rotation.mark(h, id);
     return id;
   }
 

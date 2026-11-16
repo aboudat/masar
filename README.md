@@ -64,8 +64,14 @@ Each category is a stop on the route, with its own colour and emblem.
   so a team is never stranded, but only a chain connected to its starting side counts for the win.
 - Losing a block in a challenge can cut a team's chain. The cut-off chips stay on the board and
   can be reconnected later.
-- Questions are not repeated until every card of that category has been asked. That memory is
-  kept on the device across games, so a family can play many games without repeats.
+- Questions are not repeated until every card of that category has been asked. A card counts as
+  asked the moment it is drawn, and the game saves right away, so quitting or resuming cannot bring
+  it back. That memory is kept on the device across games. Once a whole category has been asked, the
+  card asked longest ago comes back first. The rule is the self-contained `Rotation` block in
+  `index.html` (`@rotation-start` to `@rotation-end`). **`check-questions.js` is the checkpoint**:
+  it runs that exact block through thousands of simulated draws and checks the bank for duplicate
+  questions and challenge cards. `deploy.sh` and the Android `build-apk.js` run it first and refuse
+  to publish on a failure.
 - The bank holds about 710 questions across the five categories, plus 44 challenge cards.
   Each list has an easier part and a harder tail; `MASAR_HARD` marks where the harder cards
   start, and two draws in three come from the harder cards while any are left.
@@ -124,6 +130,7 @@ The win rains hexagons in the category colours.
 | File | Purpose |
 | --- | --- |
 | `index.html` | The whole game: screens, board, logic, both languages |
+| `check-questions.js` | No-repeat checkpoint, run before every deploy and APK build |
 | `questions.js` | Question bank (`MASAR_Q`) and crossing challenges (`MASAR_DUELS`) |
 | `audio/ar/`, `audio/en/` | Spoken category names and the crossing, web and win lines |
 | `sw.js` | Service worker, offline cache. **Bump `CACHE` on every deploy** |
