@@ -1,4 +1,4 @@
-const CACHE = 'darb-v3';
+const CACHE = 'masar-v1';
 const ASSETS = [
   './',
   './index.html',
@@ -6,14 +6,22 @@ const ASSETS = [
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
-  './audio/fahim.wav',
-  './audio/adeeb.wav',
-  './audio/imam.wav',
-  './audio/lammah.wav',
-  './audio/duel.wav',
-  './audio/win.wav',
-  './audio/fannan.wav',
-  './audio/web.wav'
+  './audio/ar/marsad.mp3',
+  './audio/ar/qafila.mp3',
+  './audio/ar/manara.mp3',
+  './audio/ar/lughz.mp3',
+  './audio/ar/masrah.mp3',
+  './audio/ar/duel.mp3',
+  './audio/ar/web.mp3',
+  './audio/ar/win.mp3',
+  './audio/en/marsad.mp3',
+  './audio/en/qafila.mp3',
+  './audio/en/manara.mp3',
+  './audio/en/lughz.mp3',
+  './audio/en/masrah.mp3',
+  './audio/en/duel.mp3',
+  './audio/en/web.mp3',
+  './audio/en/win.mp3'
 ];
 
 self.addEventListener('install', (e) => {

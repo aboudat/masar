@@ -1,12 +1,12 @@
-/* Darb question bank.
+/* Masar question bank.
    Each entry is [arabic question, arabic answer, english question, english answer].
    Riddles do not always translate, so a few entries carry a different riddle in each language
    with the same spirit. Ids are array positions, so append new entries at the end of a list
    and never reorder, or the "already asked" memory on players' devices points at the wrong card. */
-window.DARB_Q = {
+window.MASAR_Q = {
 
-  /* ---------------- فهيم: science ---------------- */
-  fahim: [
+  /* ---------------- مرصد: science ---------------- */
+  marsad: [
     ['ما أقرب كوكب إلى الشمس؟','عطارد','Which planet is closest to the Sun?','Mercury'],
     ['ما الصيغة الكيميائية للماء؟','H₂O','What is the chemical formula for water?','H₂O'],
     ['كم عدد عظام جسم الإنسان البالغ؟','206 عظمة','How many bones are in the adult human body?','206'],
@@ -111,7 +111,7 @@ window.DARB_Q = {
     ['ما الجزء من العين الذي يتحكم في كمية الضوء الداخل؟','القزحية (وفتحتها البؤبؤ)','Which part of the eye controls how much light gets in?','The iris (around the pupil)'],
     ['كم عدد الحواس الخمس، وما هي؟','البصر والسمع والشم والتذوق واللمس','Name the five senses.','Sight, hearing, smell, taste and touch'],
     ['ما الحيوان الذي ينسج خيوط الحرير ليصنع شرنقته؟','دودة القز','Which creature spins silk to make its cocoon?','The silkworm'],
-    /* harder cards from here on (DARB_HARD.fahim) */
+    /* harder cards from here on (MASAR_HARD.marsad) */
     ['ما العنصر الذي رمزه الكيميائي K؟','البوتاسيوم','Which element has the chemical symbol K?','Potassium'],
     ['ما العنصر الذي رمزه الكيميائي W؟','التنغستن','Which element has the chemical symbol W?','Tungsten'],
     ['كم عدد العناصر المعتمدة في الجدول الدوري اليوم؟','118 عنصراً','How many elements are in today’s periodic table?','118'],
@@ -160,8 +160,8 @@ window.DARB_Q = {
     ['ما العنصر الذي تُصنع منه أقلام الرصاص في الحقيقة؟','الغرافيت (كربون)، وليس الرصاص','What are "lead" pencils really made of?','Graphite (carbon), not lead']
   ],
 
-  /* ---------------- أديب: culture and history ---------------- */
-  adeeb: [
+  /* ---------------- قافلة: culture and history ---------------- */
+  qafila: [
     ['ما عاصمة اليابان؟','طوكيو','What is the capital of Japan?','Tokyo'],
     ['من كتب «الثلاثية» (بين القصرين، قصر الشوق، السكرية)؟','نجيب محفوظ','Who wrote the Cairo Trilogy?','Naguib Mahfouz'],
     ['في أي دولة تقع أهرامات الجيزة؟','مصر','In which country are the Pyramids of Giza?','Egypt'],
@@ -267,7 +267,7 @@ window.DARB_Q = {
     ['من كتب رواية «موسم الهجرة إلى الشمال»؟','الطيب صالح','Who wrote "Season of Migration to the North"?','Tayeb Salih'],
     ['ما الدولة التي تُعرف بأرض الشمس المشرقة؟','اليابان','Which country is called the Land of the Rising Sun?','Japan'],
     ['ما المدينة التي تُعرف بمدينة الضباب؟','لندن','Which city is known as the City of Fog?','London'],
-    /* harder cards from here on (DARB_HARD.adeeb) */
+    /* harder cards from here on (MASAR_HARD.qafila) */
     ['ما عاصمة كازاخستان؟','أستانا','What is the capital of Kazakhstan?','Astana'],
     ['ما عاصمة نيوزيلندا؟','ويلينغتون','What is the capital of New Zealand?','Wellington'],
     ['ما عاصمة نيجيريا؟','أبوجا','What is the capital of Nigeria?','Abuja'],
@@ -315,8 +315,8 @@ window.DARB_Q = {
     ['ما اللغة الأكثر تحدثاً كلغة أم في العالم؟','الصينية الماندرين','Which language has the most native speakers?','Mandarin Chinese']
   ],
 
-  /* ---------------- إمام: Islamic studies ---------------- */
-  imam: [
+  /* ---------------- منارة: Islamic studies ---------------- */
+  manara: [
     ['كم عدد سور القرآن الكريم؟','114 سورة','How many surahs are in the Quran?','114'],
     ['ما أطول سورة في القرآن الكريم؟','سورة البقرة','What is the longest surah in the Quran?','Al-Baqarah'],
     ['ما أقصر سورة في القرآن الكريم؟','سورة الكوثر','What is the shortest surah in the Quran?','Al-Kawthar'],
@@ -426,7 +426,7 @@ window.DARB_Q = {
     ['من النبي الذي أرسله الله إلى قوم ثمود؟','صالح عليه السلام','Which prophet was sent to the people of Thamud?','Salih'],
     ['من النبي الذي أرسله الله إلى قوم عاد؟','هود عليه السلام','Which prophet was sent to the people of Aad?','Hud'],
     ['ما معجزة صالح عليه السلام لقومه؟','الناقة','What was the miracle given to Salih for his people?','The she-camel'],
-    /* harder cards from here on (DARB_HARD.imam) */
+    /* harder cards from here on (MASAR_HARD.manara) */
     ['كم عدد آيات سورة البقرة؟','286 آية','How many verses are in Surah Al-Baqarah?','286'],
     ['ما أطول آية في القرآن الكريم؟','آية الدَّين في سورة البقرة','What is the longest verse in the Quran?','The verse of debt, in Al-Baqarah'],
     ['في أي سورة تتكرر آية «فبأي آلاء ربكما تكذبان»؟','سورة الرحمن','In which surah is "Which of your Lord’s favours will you deny?" repeated?','Ar-Rahman'],
@@ -472,8 +472,8 @@ window.DARB_Q = {
     ['كم سنة استمرت دعوة النبي ﷺ في مكة قبل الهجرة؟','نحو 13 سنة','About how many years did the Prophet ﷺ preach in Makkah before the Hijrah?','About 13']
   ],
 
-  /* ---------------- لمّاح: riddles and quick wits ---------------- */
-  lammah: [
+  /* ---------------- لغز: riddles and quick wits ---------------- */
+  lughz: [
     ['شيء كلما أخذت منه كبر، فما هو؟','الحفرة','The more you take away from it, the bigger it gets. What is it?','A hole'],
     ['له أسنان ولكنه لا يعض، فما هو؟','المشط','It has teeth but never bites. What is it?','A comb'],
     ['يمشي بلا أرجل ويبكي بلا عيون، فما هو؟','السحاب','It travels without legs and cries without eyes. What is it?','A cloud'],
@@ -524,7 +524,7 @@ window.DARB_Q = {
     ['ما الكلمة التي تُكتب «خطأ» في كل القواميس؟','كلمة «خطأ»','Which word is spelled wrong in every dictionary?','"Wrong"'],
     ['رجل نظر إلى صورة وقال: «ليس لي أخ ولا أخت، لكن أبا هذا الرجل هو ابن أبي». من في الصورة؟','ابنه','A man looks at a photo and says: "I have no brothers or sisters, but this man’s father is my father’s son." Who is in the photo?','His son'],
     ['الساعة الآن التاسعة، فإذا مرت خمس ساعات فكم تشير ساعة الحائط؟','الثانية','It is nine o’clock. Five hours later, what does a wall clock show?','Two o’clock'],
-    ['كم ضلعاً للشكل السداسي، مثل خانات درب؟','ستة أضلاع','How many sides does a hexagon, like a Darb block, have?','Six'],
+    ['كم ضلعاً للشكل السداسي، مثل خانات مسار؟','ستة أضلاع','How many sides does a hexagon, like a Masar block, have?','Six'],
     ['أي رقم إذا قلبته رأساً على عقب نقص ثلاثة؟','9 (يصبح 6)','Which digit, turned upside down, becomes three less?','9 (it becomes 6)'],
     ['طبيب له أخ اسمه علي، لكن علي ليس له أخ. فكيف ذلك؟','الطبيب امرأة، أخت علي','A doctor has a brother called Ali, but Ali has no brother. How?','The doctor is a woman, Ali’s sister'],
     ['من أنا؟ عاصمة عربية يلتقي فيها النيل الأزرق والنيل الأبيض.','الخرطوم','Who am I? An Arab capital where the Blue and White Nile meet.','Khartoum'],
@@ -544,7 +544,7 @@ window.DARB_Q = {
     ['والد مريم له خمس بنات: نانا، ننّه، ني، نونو. ما اسم الخامسة؟','مريم','Mary’s father has five daughters: Nana, Nene, Nini, Nono. What is the fifth called?','Mary'],
     ['في سباق، تجاوزت صاحب المركز الثاني، فما مركزك الآن؟','الثاني','In a race you overtake the person in second place. What place are you in?','Second'],
     ['ما العدد الذي إذا أضفت إليه نصفه أصبح 15؟','10','Which number becomes 15 when you add half of itself?','10'],
-    ['رتب الحروف (ر، د، ب) لتحصل على اسم هذه اللعبة.','درب','Unscramble R-A-D-B to get the name of this game.','DARB'],
+    ['رتب الحروف (ر، س، م، ا) لتحصل على اسم هذه اللعبة.','مسار','Unscramble R-A-S-A-M to get the name of this game.','MASAR'],
     ['أكمل: 2، 4، 8، 16، ...','32','Continue: 2, 4, 8, 16, ...','32'],
     ['أكمل: 1، 1، 2، 3، 5، 8، ...','13','Continue: 1, 1, 2, 3, 5, 8, ...','13'],
     ['أكمل: 100، 90، 81، 73، ...','66','Continue: 100, 90, 81, 73, ...','66'],
@@ -579,7 +579,7 @@ window.DARB_Q = {
     ['ما الذي له مفاتيح كثيرة وكلمات كثيرة ولا يفتح باباً؟','لوحة المفاتيح','It has many keys and types many words but opens no door. What is it?','A keyboard'],
     ['له قدم ولا يمشي، ويقيس الطول، فما هو؟','المسطرة (القدم وحدة قياس)','It has a foot but no legs, and measures length. What is it?','A ruler'],
     ['يحرس البيت ليلاً ونهاراً، يدخل ويخرج الناس منه، ولا يغادر مكانه، فما هو؟','الباب','It guards the house day and night, people pass through it, but it never leaves. What is it?','A door'],
-    /* harder cards from here on (DARB_HARD.lammah) */
+    /* harder cards from here on (MASAR_HARD.lughz) */
     ['إذا كان أمس السبت، فما اليوم بعد غد؟','الثلاثاء','If yesterday was Saturday, what day is the day after tomorrow?','Tuesday'],
     ['إذا كان بعد غد الجمعة، فما اليوم قبل أمس؟','الاثنين','If the day after tomorrow is Friday, what was the day before yesterday?','Monday'],
     ['أكمل: 2، 3، 5، 7، 11، ...','13 (الأعداد الأولية)','Continue: 2, 3, 5, 7, 11, ...','13 (the primes)'],
@@ -622,8 +622,8 @@ window.DARB_Q = {
     ['ابحث عن الدخيل: 2، 3، 5، 9، 11.','9، ليس عدداً أولياً','Odd one out: 2, 3, 5, 9, 11.','9; it is not prime']
   ],
 
-  /* ---------------- فنّان: art, film and music, Arabic and international ---------------- */
-  fannan: [
+  /* ---------------- مسرح: art, film and music, Arabic and international ---------------- */
+  masrah: [
     ['من الفنانة الملقبة بكوكب الشرق؟','أم كلثوم','Which singer is called the Star of the East?','Umm Kulthum'],
     ['من المطرب الملقب بالعندليب الأسمر؟','عبد الحليم حافظ','Which singer is called the Dark-Skinned Nightingale?','Abdel Halim Hafez'],
     ['من الفنان الملقب بموسيقار الأجيال؟','محمد عبد الوهاب','Who is called the Musician of the Generations?','Mohammed Abdel Wahab'],
@@ -684,7 +684,7 @@ window.DARB_Q = {
     ['من المطرب المصري الملقب بالكينج؟','محمد منير','Which Egyptian singer is nicknamed The King?','Mohamed Mounir'],
     ['من غنت «بحبك يا لبنان»؟','فيروز','Who sang "Bhebbak Ya Lebnan"?','Fairuz'],
     ['من الكوميدي المصري بطل فيلم «صعيدي في الجامعة الأمريكية»؟','محمد هنيدي','Which Egyptian comedian starred in "Saidi fil Gamaa el Amrikia"?','Mohamed Henedi'],
-    /* harder cards from here on (DARB_HARD.fannan) */
+    /* harder cards from here on (MASAR_HARD.masrah) */
     ['من لحّن أغنية «أنت عمري» لأم كلثوم؟','محمد عبد الوهاب','Who composed "Enta Omri" for Umm Kulthum?','Mohammed Abdel Wahab'],
     ['من كتب كلمات «الأطلال» لأم كلثوم؟','إبراهيم ناجي','Who wrote the lyrics of "Al-Atlal" for Umm Kulthum?','Ibrahim Nagi'],
     ['من لحّن «الأطلال»؟','رياض السنباطي','Who composed "Al-Atlal"?','Riad Al Sunbati'],
@@ -692,7 +692,7 @@ window.DARB_Q = {
     ['من لحّن «قارئة الفنجان»؟','محمد الموجي','Who composed "Qariat al-Fingan"?','Mohamed El Mougy'],
     ['من الأخوان اللذان كتبا ولحّنا معظم أغاني فيروز؟','الأخوان رحباني: عاصي ومنصور','Which brothers wrote and composed most of Fairuz’s songs?','The Rahbani brothers, Assi and Mansour'],
     ['ما اسم ابن فيروز الموسيقار والمسرحي؟','زياد الرحباني','What is the name of Fairuz’s composer son?','Ziad Rahbani'],
-    ['ما اسم المقام الذي تُعزف عليه موسيقى لعبة درب؟','مقام الحجاز','Which maqam is Darb’s own background music played in?','Maqam Hijaz'],
+    ['ما اسم المقام الذي تُعزف عليه موسيقى لعبة مسار؟','مقام الحجاز','Which maqam is Masar’s own background music played in?','Maqam Hijaz'],
     ['ما اسم الإيقاع الشرقي «دُم تَك - تَك دُم - تَك -» الأشهر في الأغاني؟','المقسوم','What is the famous Arabic rhythm "doum tek - tek doum - tek -" called?','Maqsum'],
     ['ما الفرقة البريطانية صاحبة أغنية «Bohemian Rhapsody»؟','كوين (Queen)','Which British band made "Bohemian Rhapsody"?','Queen'],
     ['من مغني فرقة «كوين» الرئيسي؟','فريدي ميركوري','Who was Queen’s lead singer?','Freddie Mercury'],
@@ -740,11 +740,11 @@ window.DARB_Q = {
 };
 
 /* where the harder cards start in each list; the game draws from them more often */
-window.DARB_HARD = { fahim:104, adeeb:105, imam:109, lammah:105, fannan:60 };
+window.MASAR_HARD = { marsad:104, qafila:105, manara:109, lughz:105, masrah:60 };
 
 /* Crossing challenges: two teams want the same block. The table plays it out and taps the winner.
    [arabic, english] */
-window.DARB_DUELS = [
+window.MASAR_DUELS = [
   ['حجر ورقة مقص: الفائز في جولتين من ثلاث يأخذ الخانة.','Rock, paper, scissors: best of three takes the block.'],
   ['حبس النفس: لاعب من كل فريق، ومن يصمد أطول يفوز.','Hold your breath: one player from each team. Whoever lasts longer wins.'],
   ['تحدي التحديق: أول من يرمش أو يضحك يخسر.','Staring contest: the first to blink or laugh loses.'],
@@ -778,12 +778,12 @@ window.DARB_DUELS = [
   ['سؤال سريع: أول من يقول ناتج 250 + 375 يفوز. (625)','Quick fire: first to say 250 + 375 wins. (625)'],
   ['سؤال سريع: أول من يقول ناتج 1000 ÷ 8 يفوز. (125)','Quick fire: first to say 1000 ÷ 8 wins. (125)'],
   ['سؤال سريع: أول من يقول ناتج 17 × 3 يفوز. (51)','Quick fire: first to say 17 × 3 wins. (51)'],
-  ['«درب يقول»: الحَكَم يعطي أوامر، ومن ينفذ أمراً لم يبدأ بعبارة «درب يقول» يخسر.','"Darb says": the judge calls out moves. Do one that did not start with "Darb says" and you lose.'],
+  ['«مسار يقول»: الحَكَم يعطي أوامر، ومن ينفذ أمراً لم يبدأ بعبارة «مسار يقول» يخسر.','"Masar says": the judge calls out moves. Do one that did not start with "Masar says" and you lose.'],
   ['الوجه الجامد: الفريق الآخر يحكي نكتة، وأول من يبتسم يخسر.','Straight face: the other side tells a joke. First to smile loses.'],
   ['التوازن: ضعوا ملعقة أو قلماً على ظهر اليد. من يبقيه أطول دون أن يسقط يفوز.','Balance: rest a spoon or pen on the back of your hand. Whoever keeps it there longest wins.'],
   ['الرماية: كوّروا ورقة وارموها في كوب من مترين. أول من يصيب يفوز.','Target: scrunch up paper and throw it into a cup from two metres. First in wins.'],
   ['الإيقاع: الحَكَم يصفق إيقاعاً قصيراً، ومن يعيده بدقة يفوز. يزداد طوله حتى يخطئ أحدكما.','Rhythm: the judge claps a short beat; repeat it exactly. It grows longer until someone slips.'],
-  ['لسان سريع: قولوا «فهيم أديب إمام لمّاح فنّان» خمس مرات بسرعة. الأقل أخطاءً يفوز.','Tongue twister: say "Fahim Adeeb Imam Lammah Fannan" five times fast. Fewest slips wins.'],
+  ['لسان سريع: قولوا «مرصد قافلة منارة لغز مسرح» خمس مرات بسرعة. الأقل أخطاءً يفوز.','Tongue twister: say "Observatory Caravan Minaret Riddle Stage" five times fast. Fewest slips wins.'],
   ['قلّدوا صوت حيوان، والبقية تصوّت للأفضل.','Do an animal impression. Everyone else votes for the best.'],
   ['بالتناوب، اذكروا مدناً عربية. من يتوقف ثلاث ثوانٍ أو يكرر يخسر.','Take turns naming Arab cities. Pause for three seconds or repeat one and you lose.'],
   ['ارسم بعين مغمضة: كل لاعب يرسم بيتاً وشجرة وشمساً، والبقية تختار الأجمل.','Eyes shut: each player draws a house, a tree and a sun. Everyone else picks the best.'],
@@ -793,7 +793,7 @@ window.DARB_DUELS = [
 
 /* spider-web cards: which colour the trapped team can never take again. The game picks one at
    random among the colours, so these only carry the flavour line under the banned colour. */
-window.DARB_WEBS = [
+window.MASAR_WEBS = [
   ['علقتم في الشبكة!','You’re caught in the web!'],
   ['العنكبوت أمسك بكم!','The spider’s got you!'],
   ['خيوط الشبكة التفّت حولكم!','The threads have wrapped around you!']

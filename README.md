@@ -1,11 +1,14 @@
-# درب (Darb)
+# مسار (Masar)
+
+Play: https://masar-a8o.pages.dev · Android test APK: https://masar-download.pages.dev
 
 A pass-the-phone trivia board game. Two to four teams race to build a path of chips diagonally
 across a hexagon-shaped map, one right answer at a time. Arabic and English, works offline.
 
 Built the same way as [Al Mohtal](https://github.com/aboudat/almohtal) and
 [Mob Rush](https://github.com/aboudat/mob-rush): a single vanilla `index.html` with no build step,
-a separate `questions.js` bank, shipped as a PWA and wrapped as a TWA for Google Play.
+a separate `questions.js` bank, shipped as a PWA and wrapped with Capacitor for Android
+(`E:\scrumble\masar-android`, off-git).
 
 ## How a game runs
 
@@ -14,41 +17,44 @@ a separate `questions.js` bank, shipped as a PWA and wrapped as a TWA for Google
 1. **Setup.** Two to four teams, each with its own colour and crossing direction. Pick the map size
    (37, 61 or 91 blocks), the answer timer, special blocks, music and sounds. Everything is saved
    on the device.
-2. **Rules.** Every game opens on the colour legend and the seven steps.
-3. **The map.** One big hexagon of blocks, each coloured by the kind of question it asks. Team 1
-   starts on the lower-left side and crosses to the upper right, team 2 starts lower right and
-   crosses to the upper left, so their paths make an X through the middle. Team 3 climbs from the
-   bottom to the top through the same middle, and team 4 comes down from the top. A solid bar in
-   the team's colour marks its starting side, and the team on turn sees its finish line dashed.
+2. **Rules.** Every game opens on the category legend and the seven steps.
+3. **The map.** One big hexagon of blocks, each coloured by the kind of question it asks and marked
+   with that category's emblem. Team 1 starts on the lower-left side and crosses to the upper right,
+   team 2 starts lower right and crosses to the upper left, so their paths make an X through the
+   middle. Team 3 climbs from the bottom to the top through the same middle, and team 4 comes down
+   from the top. A solid bar in the team's colour marks its starting side, and the team on turn sees
+   its finish line dashed.
 4. **A turn.** The team taps a glowing block: anything touching one of its chips, or any block on its
-   starting side. The block's colour picks the question card.
+   starting side. The block's category picks the question card.
 5. **The card.** The next team takes the phone, flips the card and reads the question out. The
-   answer is printed on the card for the reader, who then taps Right or Wrong. Right lays a chip and the same team goes again, so a hot streak
-   can run a long way. Wrong passes the turn.
+   answer is printed on the card for the reader, who then taps Right or Wrong. Right lays a chip and
+   the same team goes again, so a hot streak can run a long way. Wrong passes the turn.
 6. **Crossings.** Tapping a block another team holds draws a challenge card (rock paper scissors,
    hold your breath, staring contest, quick-fire maths, and more). Both teams play it out and tap
    the winner. If the challenger wins, the block changes hands and they keep playing.
 7. **The win.** The first team with a connected chain of chips from its own side to the far side wins.
 
-## The five colours
+## The five categories
 
-| Colour | Name | Questions |
-| --- | --- | --- |
-| Blue | فهيم (Fahim) | Science |
-| Yellow | أديب (Adeeb) | Culture and history |
-| Red | إمام (Imam) | Islamic studies |
-| Green | لمّاح (Lammah) | Riddles and quick wits |
-| Purple | فنّان (Fannan) | Art, film and music, Arabic and international |
+Each category is a stop on the route, with its own colour and emblem.
+
+| Colour | Emblem | Name | Questions |
+| --- | --- | --- | --- |
+| Blue | 🔭 | مرصد (Observatory) | Science |
+| Yellow | 🐪 | قافلة (Caravan) | Culture and history |
+| Red | 🕌 | منارة (Minaret) | Islamic studies |
+| Green | 🧩 | لغز (Riddle) | Riddles and quick wits |
+| Purple | 🎭 | مسرح (Stage) | Art, film and music, Arabic and international |
 
 ## Special blocks
 
 - **Two-colour blocks** (about 12% of the map) let the team choose which of the two questions to take.
 - **×2 blocks** (about 9%) need two right answers in a row to claim.
 - **Spider-web blocks** (about one in seventeen, never on the rim) are taken with no question,
-  but the team draws a web card that bans one colour for it for the rest of the game, so its path
+  but the team draws a web card that bans one category for it for the rest of the game, so its path
   has to go the long way round, and the turn ends. Banned blocks fade out on that team's turns,
-  a two-colour block with one banned colour offers only the other, and a badge on the turn bar
-  shows the ban. A second web swaps the ban for a new colour rather than adding one, so a team
+  a two-colour block with one banned category offers only the other, and a badge on the turn bar
+  shows the ban. A second web swaps the ban for a new category rather than adding one, so a team
   can never be walled in.
 - All three can be switched off in setup.
 
@@ -58,17 +64,17 @@ a separate `questions.js` bank, shipped as a PWA and wrapped as a TWA for Google
   so a team is never stranded, but only a chain connected to its starting side counts for the win.
 - Losing a block in a challenge can cut a team's chain. The cut-off chips stay on the board and
   can be reconnected later.
-- Questions are not repeated until every card of that colour has been asked. That memory is
+- Questions are not repeated until every card of that category has been asked. That memory is
   kept on the device across games, so a family can play many games without repeats.
-- The bank holds about 710 questions across the five colours, plus 44 challenge cards.
-  Each list has an easier part and a harder tail; `DARB_HARD` marks where the harder cards
+- The bank holds about 710 questions across the five categories, plus 44 challenge cards.
+  Each list has an easier part and a harder tail; `MASAR_HARD` marks where the harder cards
   start, and two draws in three come from the harder cards while any are left.
 - No challenge card repeats within a game until all 44 have been played.
   **Append new entries at the end of a list and never reorder**, because the "already asked"
   memory stores array positions.
-- Riddles do not always translate, so some Lammah entries carry a different riddle in each
+- Riddles do not always translate, so some Riddle entries carry a different riddle in each
   language with the same spirit.
-- Team chips use violet, orange, pink and slate, kept clear of the four block colours. A chip shows
+- Team chips use violet, orange, pink and slate, kept clear of the block colours. A chip shows
   the team's initial, or its number when the name is a default or two teams share an initial.
 - A game in progress is saved after every move, including a half-answered card, and Continue
   lands back exactly there.
@@ -77,13 +83,26 @@ a separate `questions.js` bank, shipped as a PWA and wrapped as a TWA for Google
 ## Sound
 
 - **Music.** A background groove synthesised live with Web Audio, so no music files ship: an
-  oud-like plucked string (Karplus-Strong) playing a maqam Hijaz line on D over a darbuka maqsum
+  oud-like plucked string (Karplus-Strong) playing a maqam Hijaz line on D over a goblet-drum maqsum
   rhythm (doum tek . tek doum . tek .), a shaker and a low drone, at 98 bpm. It drops low on the
   question card and ducks under every clip.
-- **Block names.** Tapping a block says its name: فهيم, أديب, إمام, لمّاح. A two-colour block says
-  both. Crossings and wins have their own lines. The clips live in `audio/` as WAV. They are
-  currently rendered with the Windows Arabic voice (Naayf, ar-SA) as placeholders; a real
-  recording can replace any file under the same name.
+- **Voice.** Tapping a block says its category name, and a two-colour block says both. Crossings,
+  webs and wins have their own lines. The clips are MP3s in `audio/ar/` and `audio/en/`, played in
+  the game's current language. They were generated with Microsoft Edge's online neural text to
+  speech (`edge-tts`): Arabic is `ar-SA-HamedNeural`, English is `en-US-AndrewNeural`, both at
+  rate -5%. Every clip was checked by transcribing it back with Whisper.
+
+  | Clip | Arabic | English |
+  | --- | --- | --- |
+  | `marsad` | مَرْصَد! | Observatory! |
+  | `qafila` | قافِلة! | Caravan! |
+  | `manara` | مَنارة! | Minaret! |
+  | `lughz` | لُغْز! | Riddle! |
+  | `masrah` | مَسْرَح! | Stage! |
+  | `duel` | تَقاطُع! وَقْتُ التَّحَدِّي! | Crossing! Challenge time! |
+  | `web` | عَلِقْتُم في الشَّبَكة! | Caught in the web! |
+  | `win` | مَبْروك! وَصَلْتُم! | Congratulations! You made it! |
+
 - **Timer.** Tick and tock alternate every second, and the last five seconds come in louder and
   higher, ending on a buzzer.
 - **Results.** Right is a rising chime, wrong is a falling buzz, a laid chip is a drum hit and a
@@ -96,30 +115,28 @@ a separate `questions.js` bank, shipped as a PWA and wrapped as a TWA for Google
 Same system as Al Mohtal: light, dark and auto themes, violet brand (`#6d3bf5`), direction-aware
 screen slides, a 3D card flip, and everything collapsing under `prefers-reduced-motion`.
 
-Set pieces: the splash draws four blocks in a climbing path and a chip hops across them to the
-last one. A claimed block's chip drops in. A crossing stamps its challenge card in. The win
-rains hexagons in the four colours.
+Set pieces: the splash draws a hexagon, a dotted route runs across it from a chip, and a flag goes
+up at the far corner. A claimed block's chip drops in. A crossing stamps its challenge card in.
+The win rains hexagons in the category colours.
 
 ## Files
 
 | File | Purpose |
 | --- | --- |
 | `index.html` | The whole game: screens, board, logic, both languages |
-| `questions.js` | Question bank (`DARB_Q`) and crossing challenges (`DARB_DUELS`) |
-| `audio/` | Spoken block names and the crossing and win lines |
+| `questions.js` | Question bank (`MASAR_Q`) and crossing challenges (`MASAR_DUELS`) |
+| `audio/ar/`, `audio/en/` | Spoken category names and the crossing, web and win lines |
 | `sw.js` | Service worker, offline cache. **Bump `CACHE` on every deploy** |
-| `manifest.json` | PWA manifest, drives the TWA wrapper |
-| `privacy.html` | Privacy policy for the Play listing |
-| `make-icons.html` | Canvas icon generator. `?bare=512` renders one icon full-page for screenshots |
+| `manifest.json` | PWA manifest |
+| `privacy.html` | Privacy policy for the store listings |
+| `make-icons.html` | Canvas icon generator. `?bare=512` renders one icon full-page, `?fg=432` the adaptive foreground |
 | `icon-192.png`, `icon-512.png` | App icons |
-| `.well-known/assetlinks.json` | Digital Asset Links. **Fingerprints are still empty** |
+| `.well-known/assetlinks.json` | Digital Asset Links, only needed for a TWA build. **Fingerprints are still empty** |
 
 ## Running it locally
 
 ```bash
 npx serve .
-# or
-python -m http.server 8000
 ```
 
 `index.html#setup`, `#board`, `#q`, `#duel` and `#win` jump straight to a screen with a
@@ -128,11 +145,8 @@ on that device.
 
 ## Deploying and packaging
 
-Live on Cloudflare Pages at **https://darb-638.pages.dev** (project `darb`). Publish with
+Live on Cloudflare Pages at **https://masar-a8o.pages.dev** (project `masar`). Publish with
 `./deploy.sh` after bumping `CACHE` in `sw.js`.
 
-
-Same as Al Mohtal: Netlify for the live origin, GitHub Pages from `main` for iPhone testing
-(Safari, Share, Add to Home Screen), and Bubblewrap for the Play build. `assetlinks.json` assumes
-the package name `app.netlify.darb.twa`. Confirm it against the Bubblewrap config and paste in the
-signing fingerprints before the first release.
+The Android test build is a Capacitor wrapper in `E:\scrumble\masar-android` (app id
+`com.masar.test`, `npm run apk`). The download page is Cloudflare Pages project `masar-download`.

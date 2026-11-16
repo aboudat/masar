@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Publish Darb to Cloudflare Pages (project "darb", live at https://darb-638.pages.dev).
+# Publish Masar to Cloudflare Pages (project "masar", live at https://masar-a8o.pages.dev).
 # Stages only the shipping files, so README, the icon tool and .git never go out.
 # Remember to bump CACHE in sw.js first, or returning players keep the old build.
 set -euo pipefail
 cd "$(dirname "$0")"
 OUT="$(mktemp -d)"
 cp -r index.html questions.js sw.js manifest.json privacy.html icon-192.png icon-512.png audio .well-known "$OUT"/
-npx wrangler@4 pages deploy "$OUT" --project-name darb --branch main --commit-dirty=true
+npx -y wrangler@latest pages deploy "$OUT" --project-name masar --branch main --commit-dirty=true
 rm -rf "$OUT"

@@ -7,11 +7,11 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="description" content="درب - لعبة أسئلة جماعية بجهاز واحد. أجب، ضع حجرك، واعبر الخريطة قبل الجميع.">
+<meta name="description" content="مسار - لعبة أسئلة جماعية بجهاز واحد. أجب، ضع حجرك، واعبر الخريطة قبل الجميع.">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>درب</title>
+<title>مسار</title>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
 
@@ -243,6 +243,7 @@
   #board text { direction:ltr; unicode-bidi:isolate; }
   #board .badge { font-size:6.4px; font-weight:900; fill:#fff; paint-order:stroke; stroke:rgba(0,0,0,.35);
                   stroke-width:1.4px; text-anchor:middle; dominant-baseline:central; pointer-events:none; }
+  #board .emo { text-anchor:middle; dominant-baseline:central; pointer-events:none; opacity:.92; }
   #board .ini { font-size:7px; font-weight:900; fill:#fff; text-anchor:middle; dominant-baseline:central;
                 pointer-events:none; }
   @keyframes glow { from { opacity:.25; } to { opacity:1; } }
@@ -279,6 +280,7 @@
   .face2.front { transform:rotateY(180deg); background:var(--surface); border:1px solid var(--line);
                  justify-content:flex-start; padding-top:22px; overflow:hidden; }
   .cb-mark { position:absolute; width:72%; left:14%; top:50%; transform:translateY(-56%); pointer-events:none; }
+  .cb-emo { font-size:44px; line-height:1; position:relative; margin-bottom:6px; filter:drop-shadow(0 2px 3px rgba(0,0,0,.25)); }
   .cb-cat { font-size:40px; font-weight:900; color:#fff; position:relative; }
   .cb-sub { font-size:16px; font-weight:800; color:rgba(255,255,255,.88); position:relative; margin-top:-6px; }
   .cb-hint { font-size:14.5px; font-weight:700; color:rgba(255,255,255,.92); position:relative;
@@ -382,21 +384,12 @@
                       animation:draw .6s cubic-bezier(.55,0,.25,1) forwards; }
   .splash-logo .solid { opacity:0; transform-box:fill-box; transform-origin:center;
                         animation:solidIn .45s cubic-bezier(.2,1.4,.4,1) forwards; }
-  .splash-logo .hop { opacity:0; animation:hop 1.05s cubic-bezier(.45,0,.3,1) 1.05s forwards; }
+  .splash-logo .trail { stroke-dasharray:1; stroke-dashoffset:1; animation:draw .8s cubic-bezier(.45,0,.3,1) 1s forwards; }
+  .splash-logo .flag { opacity:0; transform-box:fill-box; transform-origin:0% 100%;
+                       animation:flagUp .45s cubic-bezier(.2,1.5,.4,1) 1.7s forwards; }
   @keyframes draw    { to { stroke-dashoffset:0; } }
   @keyframes solidIn { from { opacity:0; transform:scale(.6); } to { opacity:1; transform:scale(1); } }
-  /* the chip hops across the four blocks, start to finish */
-  @keyframes hop {
-    0%   { opacity:0; transform:translate(28.3px,69.5px) scale(0); }
-    10%  { opacity:1; transform:translate(28.3px,69.5px) scale(1); }
-    22%  { transform:translate(33.7px,55px) scale(1.3); }
-    34%  { transform:translate(39.2px,50.75px) scale(1); }
-    48%  { transform:translate(50px,44px) scale(1.3); }
-    60%  { transform:translate(60.8px,50.75px) scale(1); }
-    74%  { transform:translate(66.2px,36px) scale(1.3); }
-    86%  { transform:translate(71.7px,32px) scale(.86); }
-    100% { opacity:1; transform:translate(71.7px,32px) scale(1); }
-  }
+  @keyframes flagUp  { from { opacity:0; transform:scale(0); } to { opacity:1; transform:scale(1); } }
   .wm-ar { font-size:52px; font-weight:900; letter-spacing:-.5px; color:var(--ink);
            animation:rise .5s 1.25s cubic-bezier(.2,.9,.3,1) both; }
   .wm-en { font-size:15px; font-weight:800; letter-spacing:9px; color:var(--brand);
@@ -428,8 +421,8 @@
 <section id="scr-splash" class="screen on">
   <div class="splash">
     <svg class="splash-logo" id="splashLogo" viewBox="0 0 100 100" aria-hidden="true"></svg>
-    <div class="wm-ar">درب</div>
-    <div class="wm-en">DARB</div>
+    <div class="wm-ar">مسار</div>
+    <div class="wm-en">MASAR</div>
     <div class="wm-rule"></div>
     <div class="wm-by">by Aboudat</div>
   </div>
@@ -444,7 +437,7 @@
   </div>
   <div class="home">
     <svg class="logo" id="homeLogo" viewBox="0 0 100 100" aria-hidden="true"></svg>
-    <h1 class="home-title" id="homeTitle">درب</h1>
+    <h1 class="home-title" id="homeTitle">مسار</h1>
     <p class="home-tag" data-t="tagline"></p>
   </div>
   <footer class="bot">
@@ -570,6 +563,7 @@
             <polygon points="50,6 88,28 88,72 50,94 12,72 12,28" fill="none" stroke="rgba(255,255,255,.22)"
                      stroke-width="7" stroke-linejoin="round"/>
           </svg>
+          <div class="cb-emo" id="qBackEmo"></div>
           <div class="cb-cat" id="qBackCat"></div>
           <div class="cb-sub" id="qBackSub"></div>
           <div class="cb-hint" id="qBackHint"></div>
@@ -686,18 +680,18 @@ if ('serviceWorker' in navigator) {
 
   /* ---------------- the four question colours ---------------- */
   const CATS = [
-    { id:'fahim',  color:'#2f6fe4', ar:'فهيم',  en:'Fahim',  subAr:'علوم',         subEn:'Science' },
-    { id:'adeeb',  color:'#f2b200', ar:'أديب',  en:'Adeeb',  subAr:'ثقافة وتاريخ', subEn:'Culture & history' },
-    { id:'imam',   color:'#e5484d', ar:'إمام',  en:'Imam',   subAr:'دين إسلامي',   subEn:'Islamic studies' },
-    { id:'lammah', color:'#1f9d55', ar:'لمّاح', en:'Lammah', subAr:'ألغاز وفطنة',  subEn:'Riddles & wits' },
-    { id:'fannan', color:'#9b51e0', ar:'فنّان', en:'Fannan', subAr:'فن وأفلام وموسيقى', subEn:'Art, film & music' }
+    { id:'marsad', color:'#2f6fe4', emo:'🔭', ar:'مرصد',  en:'Observatory', subAr:'علوم',         subEn:'Science' },
+    { id:'qafila', color:'#f2b200', emo:'🐪', ar:'قافلة', en:'Caravan',     subAr:'ثقافة وتاريخ', subEn:'Culture & history' },
+    { id:'manara', color:'#e5484d', emo:'🕌', ar:'منارة', en:'Minaret',     subAr:'دين إسلامي',   subEn:'Islamic studies' },
+    { id:'lughz',  color:'#1f9d55', emo:'🧩', ar:'لغز',   en:'Riddle',      subAr:'ألغاز وفطنة',  subEn:'Riddles & wits' },
+    { id:'masrah', color:'#9b51e0', emo:'🎭', ar:'مسرح',  en:'Stage',       subAr:'فن وأفلام وموسيقى', subEn:'Art, film & music' }
   ];
   const CAT = {};
   CATS.forEach(c => { CAT[c.id] = c; });
-  const Q = window.DARB_Q || {};
-  const HARD = window.DARB_HARD || {};
-  const DUELS = window.DARB_DUELS || [];
-  const WEBS = window.DARB_WEBS || [['', '']];
+  const Q = window.MASAR_Q || {};
+  const HARD = window.MASAR_HARD || {};
+  const DUELS = window.MASAR_DUELS || [];
+  const WEBS = window.MASAR_WEBS || [['', '']];
 
   // team chips stay clear of the five block colours, so a chip never blends into its block
   const TEAM_COLORS = ['#f76b15', '#d6409f', '#334155', '#8b5a2b'];
@@ -711,7 +705,7 @@ if ('serviceWorker' in navigator) {
   /* ---------------- strings ---------------- */
   const STR = {
     ar: {
-      brand:'درب',
+      brand:'مسار',
       tapToSkip:'اضغط للتخطي',
       tagline:'أجب صح، ضع حجرك، واعبر الخريطة إلى الضفة الأخرى قبل الجميع.',
       play:'العب',
@@ -721,14 +715,14 @@ if ('serviceWorker' in navigator) {
       gotIt:'فهمت',
       letsGo:'يلا نبدأ',
       steps:[
-        'من فريقين إلى أربعة. كل فريق يبدأ من ضلعه ويعبر الخريطة قطرياً إلى الضلع المقابل، فتتقاطع الدروب في الوسط.',
+        'من فريقين إلى أربعة. كل فريق يبدأ من ضلعه ويعبر الخريطة قطرياً إلى الضلع المقابل، فتتقاطع المسارات في الوسط.',
         'في دوركم اختاروا خانة ملاصقة لأحجاركم، أو أي خانة على ضلع البداية. لون الخانة يحدد نوع السؤال.',
         'الفريق التالي يمسك الجهاز ويقرأ السؤال، والجواب مكتوب أمامه على البطاقة. ثم يحكم: صح أو خطأ.',
         'كل إجابة صحيحة تضع حجراً وتلعبون مرة أخرى. الإجابة الخاطئة تنقل الدور.',
         'الخانة بلونين تختارون سؤالها، والخانة ×2 تحتاج إجابتين صحيحتين متتاليتين.',
         'إذا اخترتم خانة عليها حجر لفريق آخر، فهو تقاطع: بطاقة تحدٍّ بينكما، والفائز يأخذ الخانة.',
-        'خانة الشبكة 🕸 تأخذونها بلا سؤال، لكنكم تسحبون بطاقة تمنع عليكم لوناً كاملاً، فيطول دربكم، وينتهي دوركم.',
-        'أول فريق يصل دربه المتصل إلى الضلع المقابل يفوز.'
+        'خانة الشبكة 🕸 تأخذونها بلا سؤال، لكنكم تسحبون بطاقة تمنع عليكم لوناً كاملاً، فيطول مساركم، وينتهي دوركم.',
+        'أول فريق يصل مساره المتصل إلى الضلع المقابل يفوز.'
       ],
       legendTwo:'خانة بلونين', legendTwoSub:'اختاروا السؤال',
       legendMulti:'خانة ×2', legendMultiSub:'سؤالان متتاليان',
@@ -738,7 +732,7 @@ if ('serviceWorker' in navigator) {
       selTwoOne:(cat) => 'خانة بلونين، لكن أحدهما ممنوع عليكم. سؤالكم من ' + cat + '.',
       webTitle:'الشبكة',
       webKicker:'بطاقة الشبكة',
-      webText:(cat) => 'لا يمكنكم أخذ أي خانة من لون ' + cat + ' بعد الآن. ابحثوا عن درب آخر!',
+      webText:(cat) => 'لا يمكنكم أخذ أي خانة من لون ' + cat + ' بعد الآن. ابحثوا عن مسار آخر!',
       webNote:'إذا علقتم في شبكة أخرى، يحل اللون الجديد محل القديم.',
       webOk:'فهمنا',
       banPill:(cat) => '🕸 بلا ' + cat,
@@ -801,7 +795,7 @@ if ('serviceWorker' in navigator) {
       duelWho:(a, b) => a + ' يريد خانة ' + b + '. العبوا التحدي، ثم اضغطوا على الفائز.',
       wonBy:(name) => 'فاز ' + name,
       winKicker:'الفائز',
-      winSub:'وصل دربهم إلى الضفة الأخرى أولاً.',
+      winSub:'وصل مسارهم إلى الضفة الأخرى أولاً.',
       chips:(n) => n === 1 ? 'حجر واحد' : n === 2 ? 'حجران' : (n <= 10 ? n + ' أحجار' : n + ' حجراً'),
       newGame:'لعبة جديدة',
       editTeams:'تعديل الفرق',
@@ -815,7 +809,7 @@ if ('serviceWorker' in navigator) {
       backArrow:'→'
     },
     en: {
-      brand:'Darb',
+      brand:'Masar',
       tapToSkip:'Tap to skip',
       tagline:'Answer right, lay your chip, and cross the map before anyone else.',
       play:'Play',
@@ -921,7 +915,7 @@ if ('serviceWorker' in navigator) {
   };
 
   /* ---------------- state ---------------- */
-  const KEY = 'darb.v1';
+  const KEY = 'masar.v1';
   const MIN_TEAMS = 2, MAX_TEAMS = 4;
 
   const state = {
@@ -1030,6 +1024,7 @@ if ('serviceWorker' in navigator) {
   function bump(el) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
 
   const catName = id => CAT[id][state.lang];
+  const catEmo = id => CAT[id].emo;
   const catSub  = id => CAT[id][state.lang === 'ar' ? 'subAr' : 'subEn'];
 
   /* ---------------- hex geometry ----------------
@@ -1074,23 +1069,24 @@ if ('serviceWorker' in navigator) {
   const ptsPath = p => 'M' + p.map(v => v[0].toFixed(2) + ' ' + v[1].toFixed(2)).join('L') + 'Z';
 
 
-  /* ---------------- the logo: four blocks and a chip ---------------- */
-  const LOGO = [[28.3, 69.5, '#1f9d55'], [39.2, 50.75, '#f2b200'], [60.8, 50.75, '#e5484d'], [71.7, 32, '#2f6fe4']];
+  /* ---------------- the logo: a dotted route across a hexagon, from a chip to a flag ---------------- */
+  const LOGO_HEX = 'M50 6 L88 28 L88 72 L50 94 L12 72 L12 28 Z';
+  const LOGO_ROUTE = 'M28 70 C28 56 50 62 50 49 S70 42 70 33';
   function logoMarkup(animated) {
-    let s = '';
-    LOGO.forEach(([x, y, col], k) => {
-      const p = hexPts(x, y, 11.6);
-      if (animated) {
-        s += '<path class="ink" pathLength="1" stroke="' + col + '" d="' + ptsPath(p) + '" style="animation-delay:' + (k * .1) + 's"/>';
-        s += '<path class="solid" fill="' + col + '" stroke="' + col + '" stroke-width="2.2" stroke-linejoin="round" d="' +
-             ptsPath(p) + '" style="animation-delay:' + (.5 + k * .1) + 's"/>';
-      } else {
-        s += '<path fill="' + col + '" stroke="' + col + '" stroke-width="2.2" stroke-linejoin="round" d="' + ptsPath(p) + '"/>';
-      }
-    });
-    const chip = '<circle r="6.4" fill="#fff" stroke="#6d3bf5" stroke-width="3"/>';
-    s += animated ? '<g class="hop">' + chip + '</g>'
-                  : '<g transform="translate(71.7 32)">' + chip + '</g>';
+    const id = animated ? 'lgS' : 'lgH';
+    const at = (cls, delay) => animated ? ' class="' + cls + '"' + (delay != null ? ' style="animation-delay:' + delay + 's"' : '') : '';
+    let s = '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="1">' +
+            '<stop offset="0" stop-color="#9b6bff"/><stop offset="1" stop-color="#4d1fd0"/></linearGradient>';
+    if (animated) s += '<mask id="lgT" maskUnits="userSpaceOnUse"><path class="trail" pathLength="1" d="' + LOGO_ROUTE +
+                       '" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round"/></mask>';
+    s += '</defs>';
+    if (animated) s += '<path class="ink" pathLength="1" stroke="#6d3bf5" d="' + LOGO_HEX + '"/>';
+    s += '<path' + at('solid', .45) + ' fill="url(#' + id + ')" stroke="url(#' + id + ')" stroke-width="2.2" stroke-linejoin="round" d="' + LOGO_HEX + '"/>';
+    s += '<path d="' + LOGO_ROUTE + '" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-dasharray="0.01 7.6"' +
+         (animated ? ' mask="url(#lgT)"' : '') + '/>';
+    s += '<g' + at('solid', .8) + '><circle cx="28" cy="70" r="6.6" fill="#fff" stroke="#f2b200" stroke-width="3"/></g>';
+    s += '<g' + at('flag') + '><path d="M70 35 V14" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/>' +
+         '<path d="M71 14.5 L85 19.5 L71 24.5 Z" fill="#f2b200" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></g>';
     return s;
   }
 
@@ -1108,7 +1104,7 @@ if ('serviceWorker' in navigator) {
   }
 
   // small block glyph for the legend
-  function miniHex(colors, label) {
+  function miniHex(colors, label, big) {
     const p = hexPts(15, 15, 13.5);
     let s = '<svg viewBox="0 0 30 30" aria-hidden="true">';
     if (colors.length === 2) {
@@ -1117,14 +1113,14 @@ if ('serviceWorker' in navigator) {
     } else {
       s += '<polygon points="' + ptsStr(p) + '" fill="' + colors[0] + '"/>';
     }
-    if (label) s += '<text x="15" y="16" text-anchor="middle" dominant-baseline="central" font-size="10" font-weight="900" fill="#fff">' + label + '</text>';
+    if (label) s += '<text x="15" y="16" text-anchor="middle" dominant-baseline="central" font-size="' + (big ? 15 : 10) + '" font-weight="900" fill="#fff">' + label + '</text>';
     return s + '</svg>';
   }
 
   /* ---------------- sound ----------------
      Everything except the spoken block names is synthesised live with Web Audio, so the game
      ships no music files: an oud-like plucked string (Karplus-Strong) playing a Hijaz line over
-     a darbuka maqsum rhythm and a low drone, plus short synth effects. */
+     a goblet-drum maqsum rhythm and a low drone, plus short synth effects. */
   const Sound = (() => {
     let ctx = null, master = null, musicBus = null, sfxBus = null, noiseBuf = null;
     let base = 0.3;                      // music level right now; the question card lowers it
@@ -1200,7 +1196,7 @@ if ('serviceWorker' in navigator) {
       src.connect(fl); fl.connect(g); g.connect(bus || sfxBus);
       src.start(t, Math.random() * 0.3); src.stop(t + dur + 0.02);
     }
-    // darbuka strokes
+    // goblet-drum strokes
     const doum   = (t, v, bus) => { tone('sine', 140, 52, t, 0.34, v, bus); noise(t, 0.04, v * 0.3, 'lowpass', 900, 1, bus); };
     const tek    = (t, v, bus) => { noise(t, 0.07, v, 'bandpass', 3800, 1.4, bus); tone('triangle', 820, 600, t, 0.03, v * 0.25, bus); };
     const shaker = (t, v, bus) => noise(t, 0.05, v, 'highpass', 7500, 0.7, bus);
@@ -1272,18 +1268,19 @@ if ('serviceWorker' in navigator) {
       musicBus.gain.setTargetAtTime(base, ctx.currentTime, 0.3);
     }
 
-    /* spoken names, recorded clips in audio/ */
+    /* spoken names: clips in audio/ar and audio/en, picked by the game language */
     const clips = {};
     function voice(name, delay) {
       if (!state.sfx) return;
       try {
-        let a = clips[name];
-        if (!a) { a = clips[name] = new Audio('audio/' + name + '.wav'); a.preload = 'auto'; }
+        const key = state.lang + '/' + name;
+        let a = clips[key];
+        if (!a) { a = clips[key] = new Audio('audio/' + key + '.mp3'); a.preload = 'auto'; }
         const go = () => { a.currentTime = 0; const p = a.play(); if (p && p.catch) p.catch(() => {}); duck(1.3); };
         delay ? setTimeout(go, delay) : go();
       } catch (e) {}
     }
-    const NOTE_OF = { fahim:F.D5, adeeb:F.A4, imam:F.Fs4, lammah:F.G4, fannan:F.Bb4 };
+    const NOTE_OF = { marsad:F.D5, qafila:F.A4, manara:F.Fs4, lughz:F.G4, masrah:F.Bb4 };
 
     return {
       unlock, setMusic, quiet,
@@ -1461,7 +1458,7 @@ if ('serviceWorker' in navigator) {
     });
     let lg = '';
     CATS.forEach(c => {
-      lg += '<div class="lg">' + miniHex([c.color]) + '<div><b>' + esc(catName(c.id)) +
+      lg += '<div class="lg">' + miniHex([c.color], c.emo, true) + '<div><b>' + esc(catName(c.id)) +
             '</b><small>' + esc(catSub(c.id)) + '</small></div></div>';
     });
     lg += '<div class="lg">' + miniHex([CATS[3].color, CATS[2].color]) + '<div><b>' + esc(t('legendTwo')) +
@@ -1634,6 +1631,8 @@ if ('serviceWorker' in navigator) {
   function chipCount(team) { return state.game.owner.filter(o => o === team).length; }
 
   /* ---------------- drawing the board ---------------- */
+  const emoText = (x, y, size, id) => '<text class="emo" x="' + x.toFixed(2) + '" y="' + (y + size * 0.06).toFixed(2) +
+    '" font-size="' + size.toFixed(2) + '">' + CAT[id].emo + '</text>';
   function renderBoard() {
     const g = state.game, N = g.N, svg = $('board');
     geo(N);
@@ -1677,8 +1676,13 @@ if ('serviceWorker' in navigator) {
       } else if (cell.c.length === 2) {
         s += '<polygon points="' + ptsStr([p[0], p[1], p[2], p[3]]) + '" fill="' + CAT[cell.c[0]].color + '"/>';
         s += '<polygon points="' + ptsStr([p[3], p[4], p[5], p[0]]) + '" fill="' + CAT[cell.c[1]].color + '"/>';
+        if (own < 0) {
+          s += emoText(x + R * 0.36, y, R * 0.5, cell.c[0]);
+          s += emoText(x - R * 0.36, y, R * 0.5, cell.c[1]);
+        }
       } else {
         s += '<polygon points="' + ptsStr(p) + '" fill="' + CAT[cell.c[0]].color + '"/>';
+        if (own < 0 && !(cell.m > 1)) s += emoText(x, y, R * 0.78, cell.c[0]);
       }
       if (cell.m > 1 && own < 0) s += '<text class="badge" x="' + x.toFixed(2) + '" y="' + y.toFixed(2) + '">×' + cell.m + '</text>';
       s += '</g>';
@@ -1766,7 +1770,7 @@ if ('serviceWorker' in navigator) {
         const b = document.createElement('button');
         b.className = 'catbtn';
         b.style.background = grad(CAT[id].color);
-        b.innerHTML = esc(catName(id)) + '<small>' + esc(catSub(id)) + '</small>';
+        b.innerHTML = catEmo(id) + ' ' + esc(catName(id)) + '<small>' + esc(catSub(id)) + '</small>';
         b.addEventListener('click', () => startQuestions(id));
         row.appendChild(b);
       });
@@ -1780,7 +1784,7 @@ if ('serviceWorker' in navigator) {
     b.className = 'catbtn';
     b.style.width = '100%';
     b.style.background = grad(CAT[id].color);
-    b.innerHTML = esc(cell.m > 1 ? t('drawQ2') : t('drawQ')) + '<small>' + esc(catName(id) + ' · ' + catSub(id)) + '</small>';
+    b.innerHTML = esc(cell.m > 1 ? t('drawQ2') : t('drawQ')) + '<small>' + catEmo(id) + ' ' + esc(catName(id) + ' · ' + catSub(id)) + '</small>';
     b.addEventListener('click', () => startQuestions(id));
     act.appendChild(b);
   }
@@ -1869,13 +1873,14 @@ if ('serviceWorker' in navigator) {
     flip.classList.remove('noanim');
 
     $('qBack').style.background = grad(c.color);
+    $('qBackEmo').textContent = catEmo(p.cat);
     $('qBackCat').textContent = catName(p.cat);
     $('qBackSub').textContent = catSub(p.cat);
     const rd = readerIndex();
     $('qBackHint').textContent = rd === g.turn ? t('readerSelf') : t('readerHint')(nameOf(rd));
 
     const item = (Q[p.cat] || [])[p.q] || ['', '', '', ''];
-    $('qChip').textContent = catName(p.cat) + ' · ' + catSub(p.cat);
+    $('qChip').textContent = catEmo(p.cat) + ' ' + catName(p.cat) + ' · ' + catSub(p.cat);
     $('qChip').style.background = c.color;
     $('qText').textContent = state.lang === 'ar' ? item[0] : item[2];
     $('qAnsText').textContent = state.lang === 'ar' ? item[1] : item[3];
@@ -2293,7 +2298,7 @@ if ('serviceWorker' in navigator) {
       [[-N, 2], [-N + 1, 1], [-N + 2, 0]].forEach(([q, r]) => { g.owner[at(q, r)] = 0; });
       [[N - 2, 2], [N - 3, 2], [N - 4, 2]].forEach(([q, r]) => { g.owner[at(q, r)] = 1; });
       const front = at(-N + 3, 0);
-      g.cells[front] = hash === 'web' ? { c:[], m:1, w:1 } : { c:['fannan'], m:1 };
+      g.cells[front] = hash === 'web' ? { c:[], m:1, w:1 } : { c:['masrah'], m:1 };
       if (hash === 'web') { g.sel = front; startWeb(); $('scr-web').classList.add('on'); }
       if (hash === 'board') { g.sel = front; showBoardQuiet(); $('scr-board').classList.add('on'); }
       else if (hash === 'q') { g.sel = front; startQuestions(g.cells[g.sel].c[0]); $('scr-q').classList.add('on'); flipCard(); }
