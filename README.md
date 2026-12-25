@@ -40,7 +40,7 @@ Each category is a stop on the route, with its own colour and emblem.
 
 | Colour | Emblem | Name | Questions |
 | --- | --- | --- | --- |
-| Blue | 🔭 | مرصد (Observatory) | Science |
+| Blue | 🧪 | مختبر (Lab) | Science |
 | Yellow | 🐪 | قافلة (Caravan) | Culture and history |
 | Red | 🕌 | منارة (Minaret) | Islamic studies |
 | Green | 🧩 | لغز (Riddle) | Riddles and quick wits |
@@ -94,20 +94,22 @@ Each category is a stop on the route, with its own colour and emblem.
   question card and ducks under every clip.
 - **Voice.** Tapping a block says its category name, and a two-colour block says both. Crossings,
   webs and wins have their own lines. The clips are MP3s in `audio/ar/` and `audio/en/`, played in
-  the game's current language. They were generated with Microsoft Edge's online neural text to
-  speech (`edge-tts`): Arabic is `ar-SA-HamedNeural`, English is `en-US-AndrewNeural`, both at
-  rate -5%. Every clip was checked by transcribing it back with Whisper.
+  the game's current language. They are generated with ElevenLabs (`eleven_v4`) by
+  `make-voice.py`: Arabic is the voice "Ahmed Awad - Deep", English is "Ahmed - English & Slight
+  Arab Accent". The script reads every take back with Whisper and keeps it only when it hears the
+  exact words, retrying otherwise. Run `py make-voice.py` (or `py make-voice.py lab win` for some
+  clips); the API key lives in `.env`, which is gitignored and never deployed.
 
   | Clip | Arabic | English |
   | --- | --- | --- |
-  | `marsad` | مَرْصَد! | Observatory! |
-  | `qafila` | قافِلة! | Caravan! |
-  | `manara` | مَنارة! | Minaret! |
-  | `lughz` | لُغْز! | Riddle! |
-  | `masrah` | مَسْرَح! | Stage! |
-  | `duel` | تَقاطُع! وَقْتُ التَّحَدِّي! | Crossing! Challenge time! |
-  | `web` | عَلِقْتُم في الشَّبَكة! | Caught in the web! |
-  | `win` | مَبْروك! وَصَلْتُم! | Congratulations! You made it! |
+  | `lab` | مختبر! | Lab! |
+  | `qafila` | قافلة! | Caravan! |
+  | `manara` | منارة! | Minaret! |
+  | `lughz` | لغز! | Riddle! |
+  | `masrah` | مسرح! | Stage! |
+  | `duel` | وقت التحدي! | Challenge time! |
+  | `web` | علقتم في الشبكة! | Caught in the web! |
+  | `win` | مبروك! وصلتم! | Congratulations! You made it! |
 
 - **Timer.** Tick and tock alternate every second, and the last five seconds come in louder and
   higher, ending on a buzzer.
@@ -131,6 +133,7 @@ The win rains hexagons in the category colours.
 | --- | --- |
 | `index.html` | The whole game: screens, board, logic, both languages |
 | `check-questions.js` | No-repeat checkpoint, run before every deploy and APK build |
+| `make-voice.py` | Regenerates the voice clips with ElevenLabs, Whisper-checked. Not deployed |
 | `questions.js` | Question bank (`MASAR_Q`) and crossing challenges (`MASAR_DUELS`) |
 | `audio/ar/`, `audio/en/` | Spoken category names and the crossing, web and win lines |
 | `sw.js` | Service worker, offline cache. **Bump `CACHE` on every deploy** |

@@ -1,4 +1,4 @@
-const CACHE = 'masar-v2';
+const CACHE = 'masar-v3';
 const ASSETS = [
   './',
   './index.html',
@@ -6,7 +6,7 @@ const ASSETS = [
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
-  './audio/ar/marsad.mp3',
+  './audio/ar/lab.mp3',
   './audio/ar/qafila.mp3',
   './audio/ar/manara.mp3',
   './audio/ar/lughz.mp3',
@@ -14,7 +14,7 @@ const ASSETS = [
   './audio/ar/duel.mp3',
   './audio/ar/web.mp3',
   './audio/ar/win.mp3',
-  './audio/en/marsad.mp3',
+  './audio/en/lab.mp3',
   './audio/en/qafila.mp3',
   './audio/en/manara.mp3',
   './audio/en/lughz.mp3',

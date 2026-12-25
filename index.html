@@ -680,7 +680,7 @@ if ('serviceWorker' in navigator) {
 
   /* ---------------- the four question colours ---------------- */
   const CATS = [
-    { id:'marsad', color:'#2f6fe4', emo:'🔭', ar:'مرصد',  en:'Observatory', subAr:'علوم',         subEn:'Science' },
+    { id:'lab',    color:'#2f6fe4', emo:'🧪', ar:'مختبر', en:'Lab',         subAr:'علوم',         subEn:'Science' },
     { id:'qafila', color:'#f2b200', emo:'🐪', ar:'قافلة', en:'Caravan',     subAr:'ثقافة وتاريخ', subEn:'Culture & history' },
     { id:'manara', color:'#e5484d', emo:'🕌', ar:'منارة', en:'Minaret',     subAr:'دين إسلامي',   subEn:'Islamic studies' },
     { id:'lughz',  color:'#1f9d55', emo:'🧩', ar:'لغز',   en:'Riddle',      subAr:'ألغاز وفطنة',  subEn:'Riddles & wits' },
@@ -937,7 +937,8 @@ if ('serviceWorker' in navigator) {
 
   function load() {
     try {
-      const d = JSON.parse(localStorage.getItem(KEY) || 'null');
+      // the science category was called marsad before v2.2: carry its history, blocks and web bans over
+      const d = JSON.parse((localStorage.getItem(KEY) || 'null').replace(/"marsad"/g, '"lab"'));
       if (!d) return;
       if (d.lang === 'ar' || d.lang === 'en') state.lang = d.lang;
       if (['light','dark','auto'].indexOf(d.theme) >= 0) state.theme = d.theme;
@@ -1321,7 +1322,7 @@ if ('serviceWorker' in navigator) {
         delay ? setTimeout(go, delay) : go();
       } catch (e) {}
     }
-    const NOTE_OF = { marsad:F.D5, qafila:F.A4, manara:F.Fs4, lughz:F.G4, masrah:F.Bb4 };
+    const NOTE_OF = { lab:F.D5, qafila:F.A4, manara:F.Fs4, lughz:F.G4, masrah:F.Bb4 };
 
     return {
       unlock, setMusic, quiet,

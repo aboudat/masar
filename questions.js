@@ -5,8 +5,8 @@
    and never reorder, or the "already asked" memory on players' devices points at the wrong card. */
 window.MASAR_Q = {
 
-  /* ---------------- مرصد: science ---------------- */
-  marsad: [
+  /* ---------------- مختبر: science ---------------- */
+  lab: [
     ['ما أقرب كوكب إلى الشمس؟','عطارد','Which planet is closest to the Sun?','Mercury'],
     ['ما الصيغة الكيميائية للماء؟','H₂O','What is the chemical formula for water?','H₂O'],
     ['كم عدد عظام جسم الإنسان البالغ؟','206 عظمة','How many bones are in the adult human body?','206'],
@@ -111,7 +111,7 @@ window.MASAR_Q = {
     ['ما الجزء من العين الذي يتحكم في كمية الضوء الداخل؟','القزحية (وفتحتها البؤبؤ)','Which part of the eye controls how much light gets in?','The iris (around the pupil)'],
     ['كم عدد الحواس الخمس، وما هي؟','البصر والسمع والشم والتذوق واللمس','Name the five senses.','Sight, hearing, smell, taste and touch'],
     ['ما الحيوان الذي ينسج خيوط الحرير ليصنع شرنقته؟','دودة القز','Which creature spins silk to make its cocoon?','The silkworm'],
-    /* harder cards from here on (MASAR_HARD.marsad) */
+    /* harder cards from here on (MASAR_HARD.lab) */
     ['ما العنصر الذي رمزه الكيميائي K؟','البوتاسيوم','Which element has the chemical symbol K?','Potassium'],
     ['ما العنصر الذي رمزه الكيميائي W؟','التنغستن','Which element has the chemical symbol W?','Tungsten'],
     ['كم عدد العناصر المعتمدة في الجدول الدوري اليوم؟','118 عنصراً','How many elements are in today’s periodic table?','118'],
@@ -740,7 +740,7 @@ window.MASAR_Q = {
 };
 
 /* where the harder cards start in each list; the game draws from them more often */
-window.MASAR_HARD = { marsad:104, qafila:105, manara:109, lughz:105, masrah:60 };
+window.MASAR_HARD = { lab:104, qafila:105, manara:109, lughz:105, masrah:60 };
 
 /* Crossing challenges: two teams want the same block. The table plays it out and taps the winner.
    [arabic, english] */
@@ -783,7 +783,7 @@ window.MASAR_DUELS = [
   ['التوازن: ضعوا ملعقة أو قلماً على ظهر اليد. من يبقيه أطول دون أن يسقط يفوز.','Balance: rest a spoon or pen on the back of your hand. Whoever keeps it there longest wins.'],
   ['الرماية: كوّروا ورقة وارموها في كوب من مترين. أول من يصيب يفوز.','Target: scrunch up paper and throw it into a cup from two metres. First in wins.'],
   ['الإيقاع: الحَكَم يصفق إيقاعاً قصيراً، ومن يعيده بدقة يفوز. يزداد طوله حتى يخطئ أحدكما.','Rhythm: the judge claps a short beat; repeat it exactly. It grows longer until someone slips.'],
-  ['لسان سريع: قولوا «مرصد قافلة منارة لغز مسرح» خمس مرات بسرعة. الأقل أخطاءً يفوز.','Tongue twister: say "Observatory Caravan Minaret Riddle Stage" five times fast. Fewest slips wins.'],
+  ['لسان سريع: قولوا «مختبر قافلة منارة لغز مسرح» خمس مرات بسرعة. الأقل أخطاءً يفوز.','Tongue twister: say "Lab Caravan Minaret Riddle Stage" five times fast. Fewest slips wins.'],
   ['قلّدوا صوت حيوان، والبقية تصوّت للأفضل.','Do an animal impression. Everyone else votes for the best.'],
   ['بالتناوب، اذكروا مدناً عربية. من يتوقف ثلاث ثوانٍ أو يكرر يخسر.','Take turns naming Arab cities. Pause for three seconds or repeat one and you lose.'],
   ['ارسم بعين مغمضة: كل لاعب يرسم بيتاً وشجرة وشمساً، والبقية تختار الأجمل.','Eyes shut: each player draws a house, a tree and a sun. Everyone else picks the best.'],
