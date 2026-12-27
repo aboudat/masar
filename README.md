@@ -88,10 +88,28 @@ Each category is a stop on the route, with its own colour and emblem.
 
 ## Sound
 
-- **Music.** A background groove synthesised live with Web Audio, so no music files ship: an
-  oud-like plucked string (Karplus-Strong) playing a maqam Hijaz line on D over a goblet-drum maqsum
-  rhythm (doum tek . tek doum . tek .), a shaker and a low drone, at 98 bpm. It drops low on the
-  question card and ducks under every clip.
+- **Music.** A 68-second loop made with the ElevenLabs music model (`music_v2_5`): oud in maqam
+  Hijaz over a darbuka maqsum rhythm with riq and soft bass, about 98 bpm. `make-sfx.py` finds the
+  beats and cuts it on whole bars so it repeats without a seam. It drops low on the question card
+  and ducks under every clip and result sound.
+- **Effects.** Every effect is a recording made with ElevenLabs sound effects
+  (`eleven_text_to_sound_v3`), trimmed and levelled by `make-sfx.py`, in `audio/sfx/`. They are
+  decoded once into Web Audio buffers. The older synthesised versions are kept in the code only as
+  the fallback for the moment before a file has loaded.
+
+  | File | Plays when |
+  | --- | --- |
+  | `pick` | A block is chosen (a bright oud pluck, then its spoken name) |
+  | `alarm` | A team taps a block another team holds |
+  | `flip` | The question card turns over |
+  | `tick`, `tock` | Each second of the answer timer, alternating |
+  | `tick_hot` | Each of the last five seconds |
+  | `timeup` | The timer runs out |
+  | `right`, `wrong` | The reader taps Right or Wrong |
+  | `chip` | A chip lands on a block |
+  | `duel` | A crossing: darbuka roll, then the spoken line |
+  | `win` | The win: fanfare, then the spoken line |
+  | `creep`, `web` | Tapping a web block, and getting caught in it |
 - **Voice.** Tapping a block says its category name, and a two-colour block says both. Crossings,
   webs and wins have their own lines. The clips are MP3s in `audio/ar/` and `audio/en/`, played in
   the game's current language. They are generated with ElevenLabs (`eleven_v4`) by
@@ -111,10 +129,6 @@ Each category is a stop on the route, with its own colour and emblem.
   | `web` | علقتم في الشبكة! | Caught in the web! |
   | `win` | مبروك! وصلتم! | Congratulations! You made it! |
 
-- **Timer.** Tick and tock alternate every second, and the last five seconds come in louder and
-  higher, ending on a buzzer.
-- **Results.** Right is a rising chime, wrong is a falling buzz, a laid chip is a drum hit and a
-  pluck, a crossing gets a drum roll, the win plays a Hijaz run with a fanfare.
 - Music and sounds have separate switches in setup, and the speaker on the map toggles both. Audio
   starts on the first tap (browsers require it) and goes silent when the app is in the background.
 
@@ -134,8 +148,10 @@ The win rains hexagons in the category colours.
 | `index.html` | The whole game: screens, board, logic, both languages |
 | `check-questions.js` | No-repeat checkpoint, run before every deploy and APK build |
 | `make-voice.py` | Regenerates the voice clips with ElevenLabs, Whisper-checked. Not deployed |
+| `make-sfx.py` | Regenerates the effects and the music loop with ElevenLabs. Not deployed |
 | `questions.js` | Question bank (`MASAR_Q`) and crossing challenges (`MASAR_DUELS`) |
 | `audio/ar/`, `audio/en/` | Spoken category names and the crossing, web and win lines |
+| `audio/sfx/` | Music loop and sound effects |
 | `sw.js` | Service worker, offline cache. **Bump `CACHE` on every deploy** |
 | `manifest.json` | PWA manifest |
 | `privacy.html` | Privacy policy for the store listings |

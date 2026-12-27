@@ -1,4 +1,4 @@
-const CACHE = 'masar-v3';
+const CACHE = 'masar-v4';
 const ASSETS = [
   './',
   './index.html',
@@ -15,6 +15,21 @@ const ASSETS = [
   './audio/ar/web.mp3',
   './audio/ar/win.mp3',
   './audio/en/lab.mp3',
+  './audio/sfx/music.mp3',
+  './audio/sfx/pick.mp3',
+  './audio/sfx/alarm.mp3',
+  './audio/sfx/flip.mp3',
+  './audio/sfx/tick.mp3',
+  './audio/sfx/tock.mp3',
+  './audio/sfx/tick_hot.mp3',
+  './audio/sfx/timeup.mp3',
+  './audio/sfx/right.mp3',
+  './audio/sfx/wrong.mp3',
+  './audio/sfx/chip.mp3',
+  './audio/sfx/duel.mp3',
+  './audio/sfx/win.mp3',
+  './audio/sfx/creep.mp3',
+  './audio/sfx/web.mp3',
   './audio/en/qafila.mp3',
   './audio/en/manara.mp3',
   './audio/en/lughz.mp3',
