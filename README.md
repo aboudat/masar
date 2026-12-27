@@ -129,8 +129,10 @@ Each category is a stop on the route, with its own colour and emblem.
   | `web` | علقتم في الشبكة! | Caught in the web! |
   | `win` | مبروك! وصلتم! | Congratulations! You made it! |
 
-- Music and sounds have separate switches in setup, and the speaker on the map toggles both. Audio
-  starts on the first tap (browsers require it) and goes silent when the app is in the background.
+- Music and sounds have separate switches in setup. In the game, the speaker at the top of the map
+  and of the question card opens a sound panel with a level slider for each: the music, and the game
+  sounds (effects and voice). Tapping an icon in the panel mutes just that one, and the levels are
+  saved on the device. Audio starts on the first tap (browsers require it) and goes silent when the app is in the background.
 
 ## Look and feel
 

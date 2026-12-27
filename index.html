@@ -297,6 +297,22 @@
   .hdr .tools { display:flex; align-items:center; gap:2px; }
   .snd { background:none; border:none; font-size:21px; line-height:1; padding:6px 8px; cursor:pointer; }
   .snd:active { transform:scale(.9); }
+  /* the sound panel: separate music and game-sound levels, opened from the speaker in the header */
+  .sndpop { position:fixed; z-index:40; top:calc(58px + var(--safe-t)); inset-inline-end:max(12px, calc(50% - var(--maxw) / 2 + 12px));
+            width:min(300px, calc(100% - 24px)); background:var(--surface); border:1px solid var(--line);
+            border-radius:20px; box-shadow:var(--sh-md); padding:10px 14px;
+            opacity:0; transform:translateY(-8px) scale(.97); pointer-events:none; transition:opacity .16s, transform .16s; }
+  .sndpop.on { opacity:1; transform:none; pointer-events:auto; }
+  .sndrow { display:grid; grid-template-columns:40px 1fr; grid-template-rows:auto auto; column-gap:8px; align-items:center; padding:8px 0; }
+  .sndrow + .sndrow { border-top:1px solid var(--line); }
+  .sndrow .sndico { grid-row:1 / 3; width:40px; height:40px; border-radius:12px; border:none; background:var(--brand-soft);
+                    font-size:20px; cursor:pointer; position:relative; }
+  .sndrow .sndico.off { background:var(--sunken); filter:grayscale(1); opacity:.55; }
+  .sndrow .sndico.off::after { content:''; position:absolute; left:8px; right:8px; top:50%; height:2.5px; border-radius:2px;
+                               background:var(--danger); transform:rotate(-40deg); }
+  .sndrow b { font-size:14px; font-weight:900; display:flex; justify-content:space-between; }
+  .sndrow b small { color:var(--dim); font-weight:800; font-variant-numeric:tabular-nums; }
+  .sndrow input { width:100%; accent-color:var(--brand); height:28px; margin:0; cursor:pointer; }
   .judge { display:flex; gap:10px; }
   .judge button { flex:1 1 0; }
   .ok { background:linear-gradient(135deg, #34c473, #1f9d55); color:#fff; box-shadow:0 6px 18px rgba(31,157,85,.32); }
@@ -409,7 +425,7 @@
   :root.theming *, :root.theming *::after, :root.theming *::before { transition:none !important; }
 
   @media (prefers-reduced-motion: reduce) {
-    .screen, .flip-in, .sheet, .sheet .box, .sw::after { transition-duration:.01s !important; }
+    .screen, .flip-in, .sheet, .sheet .box, .sw::after, .sndpop { transition-duration:.01s !important; }
     .logo, .home-title, .home-tag, #scr-home .bot, .tav, .duelcard, .winav, .bigname, .stand div,
     #board .chip.new, #board .cell.can .ring { animation:none !important; }
   }
@@ -553,7 +569,10 @@
 <section id="scr-q" class="screen">
   <header class="hdr">
     <span class="step" id="qStep"></span>
-    <span class="step" id="qTeam"></span>
+    <div class="tools">
+      <span class="step" id="qTeam"></span>
+      <button class="snd" id="sndBtnQ" aria-label="sound">🔊</button>
+    </div>
   </header>
   <div class="mid">
     <div class="flip" id="flip">
@@ -638,6 +657,19 @@
 <div id="confetti"></div>
 
 <!-- ================= SHEETS ================= -->
+<div class="sndpop" id="sndPop" role="dialog" aria-label="sound">
+  <div class="sndrow">
+    <button class="sndico" id="musIco" aria-label="music">🎵</button>
+    <b><span data-t="musicLabel"></span><small id="musPct"></small></b>
+    <input type="range" id="musVol" min="0" max="100" step="5" aria-label="music volume">
+  </div>
+  <div class="sndrow">
+    <button class="sndico" id="sfxIco" aria-label="sounds">🔔</button>
+    <b><span data-t="sfxLabel"></span><small id="sfxPct"></small></b>
+    <input type="range" id="sfxVol" min="0" max="100" step="5" aria-label="sounds volume">
+  </div>
+</div>
+
 <div class="sheet" id="confirmSheet">
   <div class="box">
     <p id="sheetMsg"></p>
@@ -927,6 +959,8 @@ if ('serviceWorker' in navigator) {
     special:true,
     music:true,
     sfx:true,
+    musicVol:0.8,   // levels from the in-game sound panel, 0..1; music/sfx above say whether each is on
+    sfxVol:1,
     hist:{},        // question rotation history per category (see Rotation), kept across games
     game:null
   };
@@ -950,6 +984,8 @@ if ('serviceWorker' in navigator) {
       if (typeof d.special === 'boolean') state.special = d.special;
       if (typeof d.music === 'boolean') state.music = d.music;
       if (typeof d.sfx === 'boolean') state.sfx = d.sfx;
+      if (typeof d.musicVol === 'number' && d.musicVol >= 0 && d.musicVol <= 1) state.musicVol = d.musicVol;
+      if (typeof d.sfxVol === 'number' && d.sfxVol >= 0 && d.sfxVol <= 1) state.sfxVol = d.sfxVol;
       if (d.hist && typeof d.hist === 'object') {
         CATS.forEach(c => { if (Rotation.valid(d.hist[c.id])) state.hist[c.id] = d.hist[c.id]; });
       }
@@ -967,7 +1003,7 @@ if ('serviceWorker' in navigator) {
       localStorage.setItem(KEY, JSON.stringify({
         lang:state.lang, theme:state.theme, teams:state.teams, size:state.size,
         timer:state.timer, special:state.special, music:state.music, sfx:state.sfx,
-        hist:state.hist, game:state.game
+        musicVol:state.musicVol, sfxVol:state.sfxVol, hist:state.hist, game:state.game
       }));
     } catch (e) {}
   }
@@ -1165,7 +1201,7 @@ if ('serviceWorker' in navigator) {
      Karplus-Strong string over a goblet-drum maqsum rhythm, plus short synth effects) are only the
      fallback for the moment before a file has loaded, or if one fails to. */
   const Sound = (() => {
-    let ctx = null, master = null, musicBus = null, sfxBus = null, noiseBuf = null;
+    let ctx = null, master = null, musicBus = null, musicOut = null, sfxBus = null, noiseBuf = null;
     let base = 0.3;                      // music level right now; the question card lowers it
     const plucks = {};
     const AC = window.AudioContext || window.webkitAudioContext;
@@ -1177,9 +1213,10 @@ if ('serviceWorker' in navigator) {
       master = ctx.createGain(); master.gain.value = 0.9;
       const comp = ctx.createDynamicsCompressor();
       master.connect(comp); comp.connect(ctx.destination);
-      musicBus = ctx.createGain(); musicBus.gain.value = 0;
-      sfxBus = ctx.createGain(); sfxBus.gain.value = 1;
-      musicBus.connect(master); sfxBus.connect(master);
+      musicBus = ctx.createGain(); musicBus.gain.value = 0;      // fades, ducking, quiet card
+      musicOut = ctx.createGain(); musicOut.gain.value = state.musicVol;   // the player's music level
+      sfxBus = ctx.createGain(); sfxBus.gain.value = state.sfxVol;
+      musicBus.connect(musicOut); musicOut.connect(master); sfxBus.connect(master);
       noiseBuf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.5), ctx.sampleRate);
       const d = noiseBuf.getChannelData(0);
       for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
@@ -1339,6 +1376,13 @@ if ('serviceWorker' in navigator) {
       }, 1200);
     }
     function setMusic(on) { if (!ctx) return; on ? startMusic() : stopMusic(); }
+    // the sound panel's sliders
+    function levels() {
+      if (!ctx) return;
+      musicOut.gain.setTargetAtTime(state.musicVol, ctx.currentTime, 0.04);
+      sfxBus.gain.setTargetAtTime(state.sfxVol, ctx.currentTime, 0.04);
+      Object.keys(clips).forEach(k => { clips[k].volume = state.sfxVol; });
+    }
     // the groove steps back while a clip or a result sound plays
     function duck(sec) {
       if (!ctx || !playing) return;
@@ -1363,14 +1407,14 @@ if ('serviceWorker' in navigator) {
         const key = state.lang + '/' + name;
         let a = clips[key];
         if (!a) { a = clips[key] = new Audio('audio/' + key + '.mp3'); a.preload = 'auto'; }
-        const go = () => { a.currentTime = 0; const p = a.play(); if (p && p.catch) p.catch(() => {}); duck(1.3); };
+        const go = () => { a.currentTime = 0; a.volume = state.sfxVol; const p = a.play(); if (p && p.catch) p.catch(() => {}); duck(1.3); };
         delay ? setTimeout(go, delay) : go();
       } catch (e) {}
     }
     const NOTE_OF = { lab:F.D5, qafila:F.A4, manara:F.Fs4, lughz:F.G4, masrah:F.Bb4 };
 
     return {
-      unlock, setMusic, quiet,
+      unlock, setMusic, quiet, levels,
       announce(cats) {
         if (!sfxOn()) return;
         if (!play('pick', 0.6)) pluck(NOTE_OF[cats[0]] || F.D4, ctx.currentTime, 0.6);
@@ -1490,6 +1534,7 @@ if ('serviceWorker' in navigator) {
 
   /* ---------------- screen transitions ---------------- */
   function show(id, dir) {
+    $('sndPop').classList.remove('on');
     const next = $(id);
     const cur = document.querySelector('.screen.on');
     if (!cur) { next.classList.add('on'); return; }
@@ -1615,7 +1660,12 @@ if ('serviceWorker' in navigator) {
     $('swSpecial').classList.toggle('on', state.special);
     $('swMusic').classList.toggle('on', state.music);
     $('swSfx').classList.toggle('on', state.sfx);
-    $('sndBtn').textContent = (state.music || state.sfx) ? '🔊' : '🔇';
+    const any = (state.music && state.musicVol > 0) || (state.sfx && state.sfxVol > 0);
+    $('sndBtn').textContent = $('sndBtnQ').textContent = any ? '🔊' : '🔇';
+    const mv = state.music ? Math.round(state.musicVol * 100) : 0, sv = state.sfx ? Math.round(state.sfxVol * 100) : 0;
+    $('musVol').value = mv; $('sfxVol').value = sv;
+    $('musPct').textContent = mv + '%'; $('sfxPct').textContent = sv + '%';
+    $('musIco').classList.toggle('off', !mv); $('sfxIco').classList.toggle('off', !sv);
     applyTheme();
   }
 
@@ -2325,18 +2375,40 @@ if ('serviceWorker' in navigator) {
   }));
 
   $('flip').addEventListener('click', flipCard);
-  $('swMusic').addEventListener('click', () => {
-    state.music = !state.music;
-    save(); renderSegs(); Sound.unlock(); Sound.setMusic(state.music);
+  // music and game sounds each have an on/off (setup switches, panel icons) and a level (panel slider)
+  function setMusicOn(on) {
+    state.music = on;
+    if (on && state.musicVol < 0.05) state.musicVol = 0.8;
+    Sound.unlock(); Sound.levels(); Sound.setMusic(on); renderSegs();
+  }
+  function setSfxOn(on) {
+    state.sfx = on;
+    if (on && state.sfxVol < 0.05) state.sfxVol = 1;
+    Sound.unlock(); Sound.levels(); renderSegs();
+  }
+  $('swMusic').addEventListener('click', () => { setMusicOn(!state.music); save(); });
+  $('swSfx').addEventListener('click', () => { setSfxOn(!state.sfx); save(); });
+  ['sndBtn', 'sndBtnQ'].forEach(id => $(id).addEventListener('click', e => {
+    e.stopPropagation();
+    Sound.unlock(); renderSegs();
+    $('sndPop').classList.toggle('on');
+  }));
+  $('musIco').addEventListener('click', () => { setMusicOn(!(state.music && state.musicVol > 0)); save(); });
+  $('sfxIco').addEventListener('click', () => { setSfxOn(!(state.sfx && state.sfxVol > 0)); save(); });
+  $('musVol').addEventListener('input', e => {
+    const v = +e.target.value / 100;
+    if (v > 0) state.musicVol = v;
+    if ((v > 0) !== state.music) setMusicOn(v > 0); else { Sound.levels(); renderSegs(); }
   });
-  $('swSfx').addEventListener('click', () => {
-    state.sfx = !state.sfx;
-    save(); renderSegs(); Sound.unlock();
+  $('sfxVol').addEventListener('input', e => {
+    const v = +e.target.value / 100;
+    if (v > 0) state.sfxVol = v;
+    if ((v > 0) !== state.sfx) setSfxOn(v > 0); else { Sound.levels(); renderSegs(); }
   });
-  $('sndBtn').addEventListener('click', () => {
-    const on = !(state.music || state.sfx);
-    state.music = on; state.sfx = on;
-    save(); renderSegs(); Sound.unlock(); Sound.setMusic(on);
+  ['musVol', 'sfxVol'].forEach(id => $(id).addEventListener('change', save));
+  // a tap anywhere outside the panel closes it
+  document.addEventListener('pointerdown', e => {
+    if ($('sndPop').classList.contains('on') && !e.target.closest('#sndPop, .snd')) $('sndPop').classList.remove('on');
   });
   // browsers only allow audio after a tap, so the first touch anywhere wakes the sound engine
   document.addEventListener('pointerdown', () => Sound.unlock(), true);
