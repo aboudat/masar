@@ -1,4 +1,4 @@
-const CACHE = 'masar-v5';
+const CACHE = 'masar-v6';
 const ASSETS = [
   './',
   './index.html',

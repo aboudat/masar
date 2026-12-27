@@ -19,17 +19,17 @@ TAKES = 4          # tries per line before giving up
 # Each line: what the voice reads (Arabic carries tashkeel to pin the pronunciation) and what
 # Whisper must hear back. "[excited]" is a delivery tag; it is not spoken.
 LINES = {
-    'ar': ('uy0zyAjP5B3MD4nsjeuF', {        # Ahmed Awad - Deep
+    'ar': ('ms8dhofQeSN4lTrJ7YEQ', {        # the owner's own cloned voice (Masar Host - My Voice)
         'lab':    ('[excited] مُخْتَبَر!',            'مختبر'),
         'qafila': ('[excited] قافِلَة!',              'قافلة'),
         'manara': ('[excited] مَنارَة!',              'منارة'),
         'lughz':  ('[excited] لُغْز!',                'لغز'),
         'masrah': ('[excited] مَسْرَح!',              'مسرح'),
         'duel':   ('[excited] وَقْتُ التَّحَدّي!',    'وقت التحدي'),
-        'web':    ('[excited] عَلِقْتُم في الشَّبَكَة!', 'علقتم في الشبكة'),
+        'web':    ('[excited] عِلِقْتُم في الشَّبَكَة!', 'علقتم في الشبكة'),
         'win':    ('[excited] مَبْروك! وَصَلْتُم!',    'مبروك وصلتم'),
     }),
-    'en': ('xwP5mB8zAXFGGBvQzP3C', {        # Ahmed - English & Slight Arab Accent
+    'en': ('ms8dhofQeSN4lTrJ7YEQ', {        # same cloned voice
         'lab':    ('[excited] Lab!',                          'lab'),
         'qafila': ('[excited] Caravan!',                      'caravan'),
         'manara': ('[excited] Minaret!',                      'minaret'),
@@ -40,6 +40,10 @@ LINES = {
         'win':    ('[excited] Congratulations! You made it!', 'congratulations you made it'),
     }),
 }
+
+# Arabic "web" is the owner's own recording passed through the voice changer with the cloned voice,
+# because text-to-speech kept saying "علاقتم". A full run leaves it alone; name it to regenerate it.
+KEEP = {('ar', 'web')}
 
 def norm(s):
     s = re.sub(r'[\u064B-\u0652\u0640]', '', s.lower())          # tashkeel, tatweel
@@ -56,6 +60,7 @@ def main():
         os.makedirs(os.path.join(HERE, 'audio', lang), exist_ok=True)
         for name, (text, expect) in lines.items():
             if only and name not in only: continue
+            if not only and (lang, name) in KEEP: continue
             path = os.path.join(HERE, 'audio', lang, name + '.mp3')
             tmp = path + '.take'
             for take in range(1, TAKES + 1):

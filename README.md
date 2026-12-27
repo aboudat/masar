@@ -113,10 +113,12 @@ Each category is a stop on the route, with its own colour and emblem.
 - **Voice.** Tapping a block says its category name, and a two-colour block says both. Crossings,
   webs and wins have their own lines. The clips are MP3s in `audio/ar/` and `audio/en/`, played in
   the game's current language. They are generated with ElevenLabs (`eleven_v4`) by
-  `make-voice.py`: Arabic is the voice "Ahmed Awad - Deep", English is "Ahmed - English & Slight
-  Arab Accent". The script reads every take back with Whisper and keeps it only when it hears the
+  `make-voice.py` in the owner's own voice, cloned in ElevenLabs ("Masar Host - My Voice"), for both
+  languages. The script reads every take back with Whisper and keeps it only when it hears the
   exact words, retrying otherwise. Run `py make-voice.py` (or `py make-voice.py lab win` for some
-  clips); the API key lives in `.env`, which is gitignored and never deployed.
+  clips); the API key lives in `.env`, which is gitignored and never deployed. The Arabic web line
+  is the exception: it is the owner's recording run through the ElevenLabs voice changer with the
+  same clone, so a full run skips it.
 
   | Clip | Arabic | English |
   | --- | --- | --- |
